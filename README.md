@@ -15,8 +15,8 @@ This is
 
 ## Ruby Support Deprecation Notice
 
-Future releases of `exiftool_vendored` Gem will no longer support following
-Ruby Versions due to their [End Of Life](https://www.ruby-lang.org/en/downloads/branches/) announcements:
+`exiftool_vendored` requires Ruby 3.3 or later. The following Ruby versions
+have reached [end of life](https://www.ruby-lang.org/en/downloads/branches/) and are no longer supported:
 
 - Ruby 2.4 (EOL 2020-03-31)
 - Ruby 2.5 (EOL 2021-03-31)
@@ -24,8 +24,7 @@ Ruby Versions due to their [End Of Life](https://www.ruby-lang.org/en/downloads/
 - Ruby 2.7 (EOL 2023-03-31)
 - Ruby 3.0 (EOL 2024-04-23)
 - Ruby 3.1 (EOL 2025-03-26)
-
-Ruby 3.2 reached EOL on 2026-04-01, but it remains supported for now.
+- Ruby 3.2 (EOL 2026-04-01)
 
 ## Installation
 
