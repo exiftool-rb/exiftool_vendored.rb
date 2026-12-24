@@ -4,6 +4,7 @@ META.json
 META.yml
 Makefile.PL
 README
+arg_files/audio2itemlist.args
 arg_files/exif2iptc.args
 arg_files/exif2xmp.args
 arg_files/gps2xmp.args
@@ -95,6 +96,7 @@ html/TagNames/Google.html
 html/TagNames/H264.html
 html/TagNames/HP.html
 html/TagNames/HTML.html
+html/TagNames/Hasselblad.html
 html/TagNames/ICC_Profile.html
 html/TagNames/ICO.html
 html/TagNames/ID3.html
@@ -106,6 +108,7 @@ html/TagNames/JFIF.html
 html/TagNames/JPEG.html
 html/TagNames/JSON.html
 html/TagNames/JVC.html
+html/TagNames/JXL.html
 html/TagNames/Jpeg2000.html
 html/TagNames/Kandao.html
 html/TagNames/Kodak.html
@@ -129,6 +132,7 @@ html/TagNames/MXF.html
 html/TagNames/MacOS.html
 html/TagNames/Matroska.html
 html/TagNames/Microsoft.html
+html/TagNames/Mini.html
 html/TagNames/Minolta.html
 html/TagNames/MinoltaRaw.html
 html/TagNames/Motorola.html
@@ -190,6 +194,7 @@ html/TagNames/Torrent.html
 html/TagNames/Trailer.html
 html/TagNames/Unknown.html
 html/TagNames/VCard.html
+html/TagNames/Vivo.html
 html/TagNames/Vorbis.html
 html/TagNames/WPG.html
 html/TagNames/WTV.html
@@ -328,6 +333,7 @@ lib/Image/ExifTool/Google.pm
 lib/Image/ExifTool/H264.pm
 lib/Image/ExifTool/HP.pm
 lib/Image/ExifTool/HTML.pm
+lib/Image/ExifTool/Hasselblad.pm
 lib/Image/ExifTool/HtmlDump.pm
 lib/Image/ExifTool/ICC_Profile.pm
 lib/Image/ExifTool/ICO.pm
@@ -342,6 +348,7 @@ lib/Image/ExifTool/JPEG.pm
 lib/Image/ExifTool/JPEGDigest.pm
 lib/Image/ExifTool/JSON.pm
 lib/Image/ExifTool/JVC.pm
+lib/Image/ExifTool/JXL.pm
 lib/Image/ExifTool/Jpeg2000.pm
 lib/Image/ExifTool/Kandao.pm
 lib/Image/ExifTool/Kodak.pm
@@ -386,6 +393,7 @@ lib/Image/ExifTool/MacOS.pm
 lib/Image/ExifTool/MakerNotes.pm
 lib/Image/ExifTool/Matroska.pm
 lib/Image/ExifTool/Microsoft.pm
+lib/Image/ExifTool/Mini.pm
 lib/Image/ExifTool/Minolta.pm
 lib/Image/ExifTool/MinoltaRaw.pm
 lib/Image/ExifTool/Motorola.pm
@@ -457,6 +465,7 @@ lib/Image/ExifTool/Trailer.pm
 lib/Image/ExifTool/Unknown.pm
 lib/Image/ExifTool/VCard.pm
 lib/Image/ExifTool/Validate.pm
+lib/Image/ExifTool/Vivo.pm
 lib/Image/ExifTool/Vorbis.pm
 lib/Image/ExifTool/WPG.pm
 lib/Image/ExifTool/WTV.pm
@@ -664,6 +673,8 @@ t/Google.t
 t/Google_2.out
 t/HTML.t
 t/HTML_2.out
+t/Hasselblad.t
+t/Hasselblad_2.out
 t/ICO.t
 t/ICO_2.out
 t/IPTC.t
@@ -692,6 +703,10 @@ t/JXL.t
 t/JXL_2.out
 t/JXL_3.out
 t/JXL_4.out
+t/JXL_5.out
+t/JXL_6.out
+t/JXL_7.out
+t/JXL_8.out
 t/Jpeg2000.t
 t/Jpeg2000_2.out
 t/Jpeg2000_3.out
@@ -736,6 +751,9 @@ t/MIE_5.out
 t/MIE_6.out
 t/MIFF.t
 t/MIFF_2.out
+t/MISB.t
+t/MISB_2.out
+t/MISB_3.out
 t/MOI.t
 t/MOI_2.out
 t/MP3.t
@@ -756,6 +774,10 @@ t/MacOS_2.out
 t/Matroska.t
 t/Matroska_2.out
 t/Minolta.t
+t/Mini.t
+t/Mini_2.out
+t/Mini_3.out
+t/Mini_4.out
 t/Minolta_2.out
 t/Minolta_3.out
 t/Minolta_4.out
@@ -1116,6 +1138,7 @@ t/images/Geotag_DJI_2020-12-02_[07-50-31].csv
 t/images/GoPro.jpg
 t/images/Google.jpg
 t/images/HTML.html
+t/images/Hasselblad.jpg
 t/images/ICC_Profile.icc
 t/images/ICO.ico
 t/images/IPTC.jpg
@@ -1128,6 +1151,8 @@ t/images/JVC.jpg
 t/images/JVC2.jpg
 t/images/JXL.jxl
 t/images/JXL2.jxl
+t/images/JXL3.jxl
+t/images/JXL4.jxl
 t/images/Jpeg2000.j2c
 t/images/Jpeg2000.jp2
 t/images/Kodak.jpg
@@ -1138,6 +1163,8 @@ t/images/Lytro.lfp
 t/images/M2TS.mts
 t/images/MIE.mie
 t/images/MIFF.miff
+t/images/MISB.ts
+t/images/MISB2.ts
 t/images/MOI.moi
 t/images/MP3.mp3
 t/images/MRC.mrc
@@ -1145,6 +1172,7 @@ t/images/MWG.jpg
 t/images/MXF.mxf
 t/images/MacOS.macos
 t/images/Matroska.mkv
+t/images/Mini.avif
 t/images/Minolta.jpg
 t/images/Minolta.mrw
 t/images/Motorola.jpg
@@ -1184,6 +1212,7 @@ t/images/PhotoCD.pcd
 t/images/PhotoMechanic.jpg
 t/images/Photoshop.psd
 t/images/PostScript.eps
+t/images/QuickTime.avif
 t/images/QuickTime.heic
 t/images/QuickTime.m4a
 t/images/QuickTime.mov

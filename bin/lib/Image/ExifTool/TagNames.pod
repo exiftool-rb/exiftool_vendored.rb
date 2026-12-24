@@ -12,7 +12,7 @@ meta information extracted from or written to a file.
 =head1 TAG TABLES
 
 The tables listed below give the names of all tags recognized by ExifTool.
-They contain a total of 33487 tags, with 21437 unique tag names.
+They contain a total of 34054 tags, with 21744 unique tag names.
 
 B<Tag ID>, B<Index#> or B<Sequence> is given in the first column of each
 table.  A B<Tag ID> is the computer-readable equivalent of a tag name, and
@@ -393,6 +393,7 @@ for the official EXIF 3.1 specification.
   0x0110   Model                     IFD0       string
   0x0111   StripOffsets              -          no
            OtherImageStart           -          no
+           EmbeddedJXLStart          -          no
            PreviewJXLStart           -          no
            StripOffsets              -          no
            PreviewImageStart         IFD0       int32u*
@@ -403,6 +404,7 @@ for the official EXIF 3.1 specification.
   0x0116   RowsPerStrip              IFD0       int32u!
   0x0117   StripByteCounts           -          no
            OtherImageLength          -          no
+           EmbeddedJXLLength         -          no
            PreviewJXLLength          -          no
            StripByteCounts           -          no
            PreviewImageLength        IFD0       int32u*
@@ -743,7 +745,7 @@ for the official EXIF 3.1 specification.
            MakerNoteGE               ExifIFD    GE
            MakerNoteGE2              ExifIFD    FujiFilm
            MakerNoteGoogle           ExifIFD    Google HDRPlusMakerNote
-           MakerNoteHasselblad       ExifIFD    Unknown
+           MakerNoteHasselblad       ExifIFD    Hasselblad
            MakerNoteHP               ExifIFD    HP
            MakerNoteHP2              ExifIFD    HP Type2
            MakerNoteHP4              ExifIFD    HP Type4
@@ -1407,6 +1409,7 @@ L<http://www.adobe.com/devnet/xmp/> for the official XMP specification.
   creatorAtom                                   XMP creatorAtom
   crs                                           XMP crs
   dc                                            XMP dc
+  dcterms                                       XMP dcterms
   Device                                        Google Device
   dex                                           XMP dex
   DICOM                                         XMP DICOM
@@ -1724,6 +1727,11 @@ These tags belong to the ExifTool XMP-crd family 1 group.
 
   Tag Name                                      Writable
   --------                                      --------
+  AILook                                        AILook Struct
+  AILookActive                                  boolean/_
+  AILookData                                    string/_
+  AILookInputDigest                             string/_
+  AILookInputDigestVersion                      integer/_
   AlreadyApplied                                boolean/
   AutoBrightness                                boolean/
   AutoContrast                                  boolean/
@@ -2818,6 +2826,15 @@ These tags belong to the ExifTool XMP-crd family 1 group.
   WhiteBalance                                  string/
   Whites2012                                    integer/
 
+=head3 XMP AILook Struct
+
+  Field Name                                    Writable
+  ----------                                    --------
+  AILookData                                    string
+  Active                                        boolean
+  InputDigest                                   string
+  InputDigestVersion                            integer
+
 =head3 XMP Correction Struct
 
   Field Name                                    Writable
@@ -3106,6 +3123,11 @@ These tags belong to the ExifTool XMP-crs family 1 group.
 
   Tag Name                                      Writable
   --------                                      --------
+  AILook                                        AILook Struct
+  AILookActive                                  boolean_
+  AILookData                                    string_
+  AILookInputDigest                             string_
+  AILookInputDigestVersion                      integer_
   AlreadyApplied                                boolean
   AutoBrightness                                boolean
   AutoContrast                                  boolean
@@ -4224,6 +4246,18 @@ These tags belong to the ExifTool XMP-dc family 1 group.
   Title                                         lang-alt
   Type                                          string+
 
+=head3 XMP dcterms Tags
+
+Dublin Core Terms namespace tags.
+
+These tags belong to the ExifTool XMP-dcterms family 1 group.
+
+  Tag Name                                      Writable
+  --------                                      --------
+  CreateDate                                    date/
+  ModifyDate                                    date/
+  Provenance                                    string
+
 =head3 XMP dex Tags
 
 Description Explorer namespace tags.  These tags are not very common.  The
@@ -4457,6 +4491,7 @@ These tags belong to the ExifTool XMP-exifEX family 1 group.
   CameraElevationAngle                          rational
   CameraFirmware                                string
   OwnerName                                     string
+  ChromaticAberrationCorrection                 integer
   CompositeImage                                integer
   CompositeImageCount                           integer+
   CompositeImageExposureTimes                   CompImageExp Struct
@@ -4470,7 +4505,13 @@ These tags belong to the ExifTool XMP-exifEX family 1 group.
   CompImageSumExposureUsed                      rational_
   CompImageTotalExposurePeriod                  rational_
   CompImageValues                               rational_+
+  DevelopmentType                               DevelopmentType Struct
+  DevelopmentTypeDescription                    string
+  DevelopmentTypeCharacteristic                 integer_
+  DevelopmentTypeFactoryDefault                 integer_
+  DistortionCorrection                          integer
   Gamma                                         rational
+  GPSAltitudeRef                                integer/
   Humidity                                      rational
   ImageEditingSoftware                          string
   ImageEditor                                   string
@@ -4480,17 +4521,23 @@ These tags belong to the ExifTool XMP-exifEX family 1 group.
   ISOSpeed                                      integer
   ISOSpeedLatitudeyyy                           integer
   ISOSpeedLatitudezzz                           integer
+  LearningOptOutIn                              LearningOptOutIn Struct
+  LearningOptOutInNumberOfSets                  integer_
+  LearningOptOutInValues                        integer_+
   LensMake                                      string
   LensModel                                     string
   LensSerialNumber                              string
   LensInfo                                      rational+
+  LightSource                                   string/
   MetadataEditingSoftware                       string
+  NoiseReduction                                integer
   Photographer                                  string
   PhotographicSensitivity                       integer
   Pressure                                      rational
   RAWDevelopingSoftware                         string
   RecommendedExposureIndex                      integer
   SensitivityType                               integer
+  ShadingCorrection                             integer
   StandardOutputSensitivity                     integer
   AmbientTemperature                            rational
   WaterDepth                                    rational
@@ -4509,6 +4556,20 @@ These tags belong to the ExifTool XMP-exifEX family 1 group.
   SumOfExposureTimesOfUsed                      rational
   TotalExposurePeriod                           rational
   Values                                        rational+
+
+=head3 XMP DevelopmentType Struct
+
+  Field Name                                    Writable
+  ----------                                    --------
+  DevelopmentCharacteristic                     integer
+  FactoryDefault                                integer
+
+=head3 XMP LearningOptOutIn Struct
+
+  Field Name                                    Writable
+  ----------                                    --------
+  NumberOfSets                                  integer
+  Values                                        integer+
 
 =head3 XMP ExpressionMedia Tags
 
@@ -7252,7 +7313,7 @@ access to this information.
   0x043e   AutoSaveFilePath?                    no
   0x043f   AutoSaveFormat?                      no
   0x0440   PathSelectionState?                  no
-  0x0bb7   ClippingPathName                     no
+  0x0bb7   ClippingPathInfo                     Photoshop ClippingPathInfo
   0x0bb8   OriginPathInfo?                      no
   0x1b58   ImageReadyVariables?                 no
   0x1b59   ImageReadyDataSets?                  no
@@ -7315,6 +7376,19 @@ These tags relate only to the appearance of a channel.
       2    ChannelColorData                     no
      11    ChannelOpacity                       no
      12    ChannelColorIndicates                no
+
+=head3 Photoshop ClippingPathInfo Tags
+
+Information from the clipping path designation.  The flatness and fill
+rule may be missing from resources written by some software.  Note that
+the fill rule is ignored by Photoshop itself, but may be used by other
+software (eg. for prepress).
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+      0    ClippingPathName                     no
+      1    ClippingPathFlatness                 no
+      5    ClippingPathFillRule                 no
 
 =head3 Photoshop DocumentData Tags
 
@@ -7463,9 +7537,15 @@ boot, not including standby time.
            CanonCameraInfo1000D                 Canon CameraInfo1000D
            CanonCameraInfo1100D                 Canon CameraInfo600D
            CanonCameraInfo1200D                 Canon CameraInfo60D
+           CanonCameraInfoR3                    Canon CameraInfoR3
+           CanonCameraInfoR5m2                  Canon CameraInfoR5m2
            CanonCameraInfoR6                    Canon CameraInfoR6
            CanonCameraInfoR6m2                  Canon CameraInfoR6m2
            CanonCameraInfoR6m3                  Canon CameraInfoR6m3
+           CanonCameraInfoR7                    Canon CameraInfoR7
+           CanonCameraInfoR50V                  Canon CameraInfoR50V
+           CanonCameraInfoR100                  Canon CameraInfoR100
+           CanonCameraInfoRP                    Canon CameraInfoRP
            CanonCameraInfoG5XII                 Canon CameraInfoG5XII
            CanonCameraInfoPowerShot             Canon CameraInfoPowerShot
            CanonCameraInfoPowerShot2            Canon CameraInfoPowerShot2
@@ -7500,6 +7580,7 @@ boot, not including standby time.
   0x0028   ImageUniqueID                        int8u
   0x0029   WBInfo                               Canon WBInfo
   0x002f   FaceDetect3                          Canon FaceDetect3
+  0x0031   SmartAutoScene                       Canon SmartAutoScene
   0x0035   TimeInfo                             Canon TimeInfo
   0x0038   BatteryType                          undef
   0x003c   AFInfo3                              Canon AFInfo2
@@ -7557,8 +7638,7 @@ boot, not including standby time.
   0x4010   CustomPictureStyleFileName           string
   0x4013   AFMicroAdj                           Canon AFMicroAdj
   0x4015   VignettingCorr                       Canon VignettingCorr
-           VignettingCorrUnknown1               Canon VignettingCorrUnknown
-           VignettingCorrUnknown2               Canon VignettingCorrUnknown
+           VignettingCorrUnknown                Canon VignettingCorrUnknown
   0x4016   VignettingCorr2                      Canon VignettingCorr2
   0x4018   LightingOpt                          Canon LightingOpt
   0x4019   LensInfo                             Canon LensInfo
@@ -7567,8 +7647,13 @@ boot, not including standby time.
   0x4024   FilterInfo                           Canon FilterInfo
   0x4025   HDRInfo                              Canon HDRInfo
   0x4026   LogInfo                              Canon LogInfo
+  0x4027   FirmwareInfo                         Canon FirmwareInfo
   0x4028   AFConfig                             Canon AFConfig
+  0x402e   LensCorrectionData2?                 no
+  0x4033   LensCorrectionData1?                 no
+  0x4035   LensCorrectionData3?                 no
   0x403f   RawBurstModeRoll                     Canon RawBurstInfo
+  0x4045   LensCorrectionData4?                 no
   0x4053   FocusBracketingInfo                  Canon FocusBracketingInfo
   0x4059   LevelInfo                            Canon LevelInfo
 
@@ -7616,6 +7701,7 @@ boot, not including standby time.
      50    FocusBracketing                      int16s
      51    Clarity                              int16s
      52    HDR-PQ                               int16s
+     69    BlackoutFreeShooting                 int16s
 
 =head3 Canon FocalLength Tags
 
@@ -7843,6 +7929,7 @@ versions 1.0.x, but they may be different for other firmware versions.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
       3    FNumber                              int8u
       4    ExposureTime                         int8u
       6    ISO                                  int8u
@@ -7872,6 +7959,7 @@ CameraInfo tags for the EOS 1D X.  Indices shown are for firmware version
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
       3    FNumber                              int8u
       4    ExposureTime                         int8u
       6    ISO                                  int8u
@@ -7890,6 +7978,7 @@ CameraInfo tags for the EOS 1D X.  Indices shown are for firmware version
     720    FileIndex                            int32u
     732    DirectoryIndex                       int32u
    1012    PictureStyleInfo                     Canon PSInfo2
+   1476    TimeStamp                            int16u[3]
 
 =head3 Canon PSInfo2 Tags
 
@@ -8034,6 +8123,7 @@ version 1.0.6, but they may be different for other firmware versions.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
       3    FNumber                              int8u
       4    ExposureTime                         int8u
       6    ISO                                  int8u
@@ -8046,11 +8136,40 @@ version 1.0.6, but they may be different for other firmware versions.
      49    CameraOrientation                    int8u
      80    FocusDistanceUpper                   int16uRev
      82    FocusDistanceLower                   int16uRev
+     91    MeteringMode                         int8u
+     95    DriveMode2                           int8u
+     99    ISO                                  int8u
+    103    FlashExposureComp                    int8u
     111    WhiteBalance                         int16u
     115    ColorTemperature                     int16u
     167    PictureStyle                         int8u
+    180    ExposureLevelIncrements              int8u
+    181    SpeedIncrements                      int8u
+    182    ISOExpansion                         int8u
+    183    AEBAutoCancel                        int8u
+    184    AEBSequence                          int8u
+    185    SafetyShift                          int8u
+    186    FlashSyncSpeedAv                     int8u
+    188    LongExposureNoiseReduction           int8u
     189    HighISONoiseReduction                int8u
+    190    HighlightTonePriority                int8u
     191    AutoLightingOptimizer                int8u
+    196    LensDriveNoAF                        int8u
+    197    LensAFStopButton                     int8u
+    198    AFPointSelectionMethod               int8u
+    199    SuperimposedDisplay                  int8u
+    200    AFAssistBeam                         int8u
+    201    MirrorLockup                         int8u
+    202    AFPointAreaExpansion                 int8u
+    203    AFMicroAdjMode                       int8u
+    207    AFMicroAdjByLensValue                int8u
+    209    AFMicroAdjAllValue                   int8u
+    212    ShutterButtonAFOn                    int8u
+    213    AFOnAELockButtonSwitch               int8u
+    214    SetButtonWhenShooting                int8u
+    215    DialDirectionTvAv                    int8u
+    216    FocusingScreen                       int8u
+    217    AddOriginalDescisionData             int8u
     230    LensType                             int16uRev
     232    MinFocalLength                       int16uRev
     234    MaxFocalLength                       int16uRev
@@ -8058,7 +8177,11 @@ version 1.0.6, but they may be different for other firmware versions.
     398    OwnerName                            string[32]
     443    FileIndex                            int32u
     455    DirectoryIndex                       int32u
+    747    PeripheralIlluminationCorr           int8u
+    755    ColorSpace                           int8u
     759    PictureStyleInfo                     Canon PSInfo
+   1195    TimeStamp                            int16u[3]
+   1199    TimeStamp                            int16u[3]
 
 =head3 Canon CameraInfo5DmkIII Tags
 
@@ -8067,6 +8190,7 @@ versions 1.0.x, but they may be different for other firmware versions.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
       3    FNumber                              int8u
       4    ExposureTime                         int8u
       6    ISO                                  int8u
@@ -8095,6 +8219,7 @@ CameraInfo tags for the EOS 6D.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
       3    FNumber                              int8u
       4    ExposureTime                         int8u
       6    ISO                                  int8u
@@ -8113,6 +8238,7 @@ CameraInfo tags for the EOS 6D.
     682    FileIndex                            int32u
     694    DirectoryIndex                       int32u
     966    PictureStyleInfo                     Canon PSInfo2
+   1430    TimeStamp                            int16u[3]
 
 =head3 Canon CameraInfo7D Tags
 
@@ -8121,6 +8247,7 @@ CameraInfo tags for the EOS 7D.  Indices shown are for firmware versions
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
       3    FNumber                              int8u
       4    ExposureTime                         int8u
       6    ISO                                  int8u
@@ -8141,9 +8268,12 @@ CameraInfo tags for the EOS 7D.  Indices shown are for firmware versions
     276    MinFocalLength                       int16uRev
     278    MaxFocalLength                       int16uRev
     428    FirmwareVersion                      no
+    444    OwnerName                            string[32]
     491    FileIndex                            int32u
     503    DirectoryIndex                       int32u
     807    PictureStyleInfo                     Canon PSInfo
+   1247    TimeStamp                            int16u[3]
+   1251    TimeStamp                            int16u[3]
 
 =head3 Canon CameraInfo40D Tags
 
@@ -8151,6 +8281,7 @@ CameraInfo tags for the EOS 40D.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
       3    FNumber                              int8u
       4    ExposureTime                         int8u
       6    ISO                                  int8u
@@ -8170,6 +8301,7 @@ CameraInfo tags for the EOS 40D.
     307    FileIndex                            int32u
     319    DirectoryIndex                       int32u
     603    PictureStyleInfo                     Canon PSInfo
+    839    TimeStamp                            int16u[3]
    2347    LensModel                            string[64]
 
 =head3 Canon CameraInfo50D Tags
@@ -8179,6 +8311,7 @@ CameraInfo tags for the EOS 50D.  Indices shown are for firmware versions
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
       3    FNumber                              int8u
       4    ExposureTime                         int8u
       6    ISO                                  int8u
@@ -8208,6 +8341,7 @@ CameraInfo tags for the EOS 60D and 1200D.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
       3    FNumber                              int8u
       4    ExposureTime                         int8u
       6    ISO                                  int8u
@@ -8233,6 +8367,7 @@ CameraInfo tags for the EOS 70D.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
       3    FNumber                              int8u
       4    ExposureTime                         int8u
       6    ISO                                  int8u
@@ -8249,6 +8384,7 @@ CameraInfo tags for the EOS 70D.
     691    FileIndex                            int32u
     703    DirectoryIndex                       int32u
     975    PictureStyleInfo                     Canon PSInfo2
+   1439    TimeStamp                            int16u[3]
 
 =head3 Canon CameraInfo80D Tags
 
@@ -8256,6 +8392,7 @@ CameraInfo tags for the EOS 80D.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
       3    FNumber                              int8u
       4    ExposureTime                         int8u
       6    ISO                                  int8u
@@ -8278,6 +8415,7 @@ CameraInfo tags for the EOS 450D.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
       3    FNumber                              int8u
       4    ExposureTime                         int8u
       6    ISO                                  int8u
@@ -8304,6 +8442,7 @@ CameraInfo tags for the EOS 500D.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
       3    FNumber                              int8u
       4    ExposureTime                         int8u
       6    ISO                                  int8u
@@ -8333,6 +8472,7 @@ CameraInfo tags for the EOS 550D.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
       3    FNumber                              int8u
       4    ExposureTime                         int8u
       6    ISO                                  int8u
@@ -8360,6 +8500,7 @@ CameraInfo tags for the EOS 600D and 1100D.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
       3    FNumber                              int8u
       4    ExposureTime                         int8u
       6    ISO                                  int8u
@@ -8387,6 +8528,7 @@ CameraInfo tags for the EOS 650D and 700D.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
       3    FNumber                              int8u
       4    ExposureTime                         int8u
       6    ISO                                  int8u
@@ -8415,6 +8557,7 @@ CameraInfo tags for the EOS 750D and 760D.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
       3    FNumber                              int8u
       4    ExposureTime                         int8u
       6    ISO                                  int8u
@@ -8438,6 +8581,7 @@ CameraInfo tags for the EOS 1000D.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
       3    FNumber                              int8u
       4    ExposureTime                         int8u
       6    ISO                                  int8u
@@ -8458,7 +8602,50 @@ CameraInfo tags for the EOS 1000D.
     311    DirectoryIndex                       int32u
     323    FileIndex                            int32u
     615    PictureStyleInfo                     Canon PSInfo
+    851    TimeStamp                            int16u[3]
    2359    LensModel                            string[64]
+
+=head3 Canon CameraInfoR3 Tags
+
+CameraInfo tags for the EOS R3 (4608-byte block starting with bb cc).
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+     36    AFTrackingHistory                    no
+   4009    ShutterCount                         int32u
+
+=head3 Canon CameraInfoR5m2 Tags
+
+CameraInfo tags for the EOS R1 and R5 Mark II (the R6 Mark III and R8 Mark II share
+the AF tracking records).
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+      2    AFTrackingInfo                       Canon AFTrackingR5m2
+    2.1    AFTrackingHistory                    no
+   2123    PowerOnTime                          int32u
+   2145    FormatFileNumber                     int16u
+   2149    PowerOnFileNumber                    int16u
+   2151    PowerOnDirectoryNumber               int16u
+   2153    WakeFileNumber                       int16u
+   3952    BurstShotNumber                      no
+   4386    ImageStabilizationMode               int8s
+
+=head3 Canon AFTrackingR5m2 Tags
+
+Most recent record from the ring of AF tracking records in the EOS R1 and R5
+Mark II CameraInfo.
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+     14    AFFocusPosition                      int16s
+     26    AFSamplingRate                       int8u
+     88    AFFocusDistance                      int16u
+    139    AFDetectedSubject                    int8u
+    143    AFTrackingTarget                     int8u & 0x0f
+    146    AFDetectedParts                      int16u & 0x7c
+    148    AFTrackingArea                       int16u[4]
+    157    AFEyeUsed                            int8u & 0x03
 
 =head3 Canon CameraInfoR6 Tags
 
@@ -8466,24 +8653,63 @@ CameraInfo tags for the EOS R5 and R6.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+     36    AFTrackingHistory                    no
    2522    CameraTemperature                    int8u
    2801    ShutterCount                         int32u
 
 =head3 Canon CameraInfoR6m2 Tags
 
-CameraInfo tags for the EOS R6 Mark II.
+CameraInfo tags for the EOS R6 Mark II, R8 and R50.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+     36    AFTrackingHistory                    no
    3369    ShutterCount                         int32u
 
 =head3 Canon CameraInfoR6m3 Tags
 
-CameraInfo tags for the EOS R6 Mark II.
+CameraInfo tags for the EOS R6 Mark III and R6 V.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      2    AFTrackingInfo                       Canon AFTrackingR5m2
+    2.1    AFTrackingHistory                    no
+   2123    PowerOnTime                          int32u
    2157    ImageCount                           int16u
+
+=head3 Canon CameraInfoR7 Tags
+
+CameraInfo tags for the EOS R7 and R10
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+     36    AFTrackingHistory                    no
+   3219    ShutterCount                         int32u
+
+=head3 Canon CameraInfoR50V Tags
+
+CameraInfo tags for the EOS R50 V.
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+   2123    PowerOnTime                          int32u
+
+=head3 Canon CameraInfoR100 Tags
+
+CameraInfo tags for the EOS R100.
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+   2767    ShutterCount                         int32u
+
+=head3 Canon CameraInfoRP Tags
+
+CameraInfo tags for the EOS RP.
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+   2396    ShutterCount                         int32u
+   2400    ShutterCount                         int32u
 
 =head3 Canon CameraInfoG5XII Tags
 
@@ -8554,6 +8780,7 @@ Unknown CameraInfo tags are divided into 3 tables based on format size.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
+      0    FirmwareInfo                         no
     363    LensSerialNumber                     undef[5]
    1473    FirmwareVersion                      no
 
@@ -8683,6 +8910,14 @@ WB tags for the Canon G9.
   ------   --------                             --------
       3    FacesDetected                        int16u
 
+=head3 Canon SmartAutoScene Tags
+
+  Index2   Tag Name                             Writable
+  ------   --------                             --------
+      2    AutoSceneMode                        int16u
+      3    AutoSceneSubject                     int16u
+      4    AutoSceneLighting                    int16u
+
 =head3 Canon TimeInfo Tags
 
   Index4   Tag Name                             Writable
@@ -8709,13 +8944,17 @@ WB tags for the Canon G9.
      14    FilterEffect                         int16s
      15    ToningEffect                         int16s
      16    MacroMagnification                   int16s
+           ExitPupilCode                        int16s
      19    LiveViewShooting                     int16s
      20    FocusDistanceUpper                   int16u
      21    FocusDistanceLower                   int16u
      23    ShutterMode                          int16s
      25    FlashExposureLock                    int16s
+     26    Extender                             int16s
      32    AntiFlicker                          int16s
      61    RFLensType                           int16u
+     87    CameraTemperature2                   int16s
+     88    CameraTemperature3                   int16s
 
 =head3 Canon SerialInfo Tags
 
@@ -9684,7 +9923,7 @@ These tags are used by the EOS R3, R7, R50 and R6mkII
 
 =head3 Canon ColorData12 Tags
 
-These tags are used by the EOS R1, R5mkII and R50V
+These tags are used by the EOS R1, R5mkII, R50V, R6mkIII and R8mkII
 
   Index2   Tag Name                             Writable
   ------   --------                             --------
@@ -9798,8 +10037,6 @@ These tags are used by the EOS R1, R5mkII and R50V
 
 =head3 Canon VignettingCorr Tags
 
-This information is found in images from newer EOS models.
-
   Index2   Tag Name                             Writable
   ------   --------                             --------
       0    VignettingCorrVersion                no
@@ -9811,14 +10048,19 @@ This information is found in images from newer EOS models.
       9    DistortionCorrectionValue            int16s
      11    OriginalImageWidth                   int16s
      12    OriginalImageHeight                  int16s
+    104    VignettingCorrParams                 int16s[16]
+    220    DistortionCorrAxis                   int16s[15]
+    403    DistortionCorrParams                 int16s[16]
 
 =head3 Canon VignettingCorrUnknown Tags
-
-Vignetting correction from PowerShot models.
 
   Index2   Tag Name                             Writable
   ------   --------                             --------
       0    VignettingCorrVersion                no
+    102    VignettingCorrParams                 int16s[17]
+    218    DistortionCorrAxis                   int16s[16]
+    401    DistortionCorrParams                 int16s[17]
+    462    DistortionCorrParams2                int16s[17]
 
 =head3 Canon VignettingCorr2 Tags
 
@@ -9848,6 +10090,10 @@ This information is new in images from the EOS 7D.
   Index1   Tag Name                             Writable
   ------   --------                             --------
       0    LensSerialNumber                     undef[5]
+      6    LensDiaphragmCount                   no
+      9    LensAFCount                          no
+     12    LensISCount                          no
+     15    LensDriveCount3                      no
 
 =head3 Canon Ambience Tags
 
@@ -9898,6 +10144,14 @@ Information about creative filter settings.
       9    ColorSpace2                          int32s
      10    ColorMatrix                          int32s
      11    CanonLogVersion                      int32s
+
+=head3 Canon FirmwareInfo Tags
+
+  Index4   Tag Name                             Writable
+  ------   --------                             --------
+      1    InternalFirmwareVersion              int32u
+      2    MPUVersion                           int32u
+      5    LensFirmwareVersion                  int32u
 
 =head3 Canon AFConfig Tags
 
@@ -9974,6 +10228,7 @@ information.
   0x0007   ExifInfo7                            Canon ExifInfo
   0x0008   ExifInfo8                            Canon ExifInfo
   0x0009   ExifInfo9                            Canon ExifInfo
+  0x000e   LensCorrectionInfo                   Canon LensCorrectionInfo
 
 =head3 Canon FocalInfo Tags
 
@@ -9996,6 +10251,20 @@ information.
   0x8769   ExifIFD                              EXIF
   0x927c   MakerNoteCanon                       Canon
 
+=head3 Canon LensCorrectionInfo Tags
+
+Lens correction curves from CTMD type 14 in CR3 images from the EOS R5 Mark
+II, R6 Mark III and R8 Mark II.  The values are raw fixed-point numbers.
+
+  Index2   Tag Name                             Writable
+  ------   --------                             --------
+      0    LensCorrectionPoints                 no
+      3    PeripheralIlluminationCurve          no
+     27    LensCorrectionPositions              no
+     49    LensCorrectionCurve1                 no
+     72    LensCorrectionCurve2                 no
+    118    LensCorrectionCurve3                 no
+
 =head3 Canon CDI1 Tags
 
   Tag ID   Tag Name                             Writable
@@ -10006,14 +10275,22 @@ information.
 
   Index2   Tag Name                             Writable
   ------   --------                             --------
-  [no tags known]
+      2    ImageDimensions                      no
 
 =head3 Canon CMP1 Tags
 
-  Index2   Tag Name                             Writable
+  Index1   Tag Name                             Writable
   ------   --------                             --------
+      4    CMP1Version                          no
       8    ImageWidth                           no
-     10    ImageHeight                          no
+     12    ImageHeight                          no
+     16    TileWidth                            no
+     20    TileHeight                           no
+     24    StoredBitDepth                       no
+     25    NumPlanes                            no
+   25.1    CFALayout                            no
+     26    EncodingType                         no
+   26.1    WaveletLevels                        no
 
 =head3 Canon CNOP Tags
 
@@ -10347,6 +10624,7 @@ well as newer tags and values added by later models.
   0x010b   ExposureModeInManual                 int32s
   0x010c   ShutterSpeedRange                    int32s[3]
            ShutterSpeedRange                    int32s[4]
+           ShutterSpeedRange                    int32s[6]
   0x010d   ApertureRange                        int32s[3]
            ApertureRange                        int32s[4]
   0x010e   ApplyShootingMeteringMode            int32s[8]
@@ -10356,6 +10634,7 @@ well as newer tags and values added by later models.
   0x0112   SameExposureForNewAperture           int32s
   0x0113   ExposureCompAutoCancel               int32s
   0x0114   AELockMeterModeAfterFocus            int32s
+  0x0115   SpeedFromMeteringAutoISO             int32s
   0x0201   LongExposureNoiseReduction           int32s
   0x0202   HighISONoiseReduction                int32s
   0x0203   HighlightTonePriority                int32s
@@ -10430,6 +10709,7 @@ well as newer tags and values added by later models.
   0x0713   FocusRingRotation                    int32s
   0x0714   RFLensMFFocusRingSensitivity         int32s
   0x0715   CustomizeDials                       int32s
+  0x0718   SwitchMainAndControlDial             int32s
   0x080b   FocusingScreen                       int32s
   0x080c   TimerLength                          int32s[3]
            TimerLength                          int32s[4]
@@ -10443,6 +10723,9 @@ well as newer tags and values added by later models.
   0x0814   RetractLensOnPowerOff                int32s
   0x0815   AddIPTCInformation                   int32s
   0x0816   AudioCompression                     int32s
+  0x0817   SwitchingStillMovie                  int32s
+  0x0818   SmartController                      int32s[2]
+  0x0819   VerticalSwitchingControls            int32s
 
 =head2 CanonVRD Tags
 
@@ -11134,18 +11417,9 @@ Thermal parameters extracted from APP4 of some DJI RJPEG files.
 Tags found in protobuf-format DJI djmd and dbgi timed metadata.  The known
 tags listed below are extracted by default, but unknown djmd tags may be
 extracted as well by setting the Unknown option to 1, or 2 to also extract
-unknown dbgi debug tags.  Tag ID's are composed of the corresponding .proto
-file name combined with the hierarchical protobuf field numbers.
-
-ExifTool currently extracts timed GPS plus a few other tags from DJI devices
-which use the following protocols:  dvtm_AVATA2.proto (Avata 2),
-dvtm_ac203.proto (Osmo Action 4), dvtm_ac204.proto (Osmo Action 5),
-dvtm_ac206.proto (Osmo Action 6),dvtm_wm265e.proto (Mavic 3),
-dvtm_pm320.proto (Matrice 30), dvtm_Mini4_Pro.proto (Mini 4 Pro),
-dvtm_dji_neo.proto (DJI Neo), dvtm_Air3.proto (Air 3), dvtm_Air3s.proto (Air
-3s), dvtm_PP-101.proto (Osmo Pocket 3), dvtm_oq101.proto (Osmo 360),
-dvtm_wa345e.proto (Matrice 4E), dvtm_wm261.proto (Mavic 3 Pro),
-dvtm_Mavic4.proto (Mavic 4 Pro) and dvtm_Mini5Pro.proto (Mini 5 Pro).
+unknown dbgi debug tags. Please report any discoveries so they may be added
+to ExifTool. Tag ID's are composed of the corresponding .proto file name
+combined with the hierarchical protobuf field numbers.
 
 Note that with the protobuf format, numerical tags missing from the output
 for a given protocol should be considered to have the default value of 0.
@@ -11193,6 +11467,20 @@ for a given protocol should be considered to have the default value of 0.
   'dvtm_Air3s_3-3-4-2'      AbsoluteAltitude    no
   'dvtm_Air3s_3-3-5-1'      RelativeAltitude    no
   'dvtm_Air3s_3-4-3'        GimbalInfo          DJI GimbalInfo
+  'dvtm_Lito_X1_1-1-5'      SerialNumber        no
+  'dvtm_Lito_X1_1-1-10'     Model               no
+  'dvtm_Lito_X1_2-3'        FrameInfo           DJI FrameInfo
+  'dvtm_Lito_X1_3-1-1'      FrameNumber         no
+  'dvtm_Lito_X1_3-1-2'      TimeStamp           no
+  'dvtm_Lito_X1_3-2-7-1'    ISO                 no
+  'dvtm_Lito_X1_3-2-10-1'   ShutterSpeed        no
+  'dvtm_Lito_X1_3-2-11-1'   FNumber             no
+  'dvtm_Lito_X1_3-2-32-1'   ColorTemperature    no
+  'dvtm_Lito_X1_3-3-3'      DroneInfo           DJI DroneInfo
+  'dvtm_Lito_X1_3-3-4-1'    GPSInfo             DJI GPSInfo
+  'dvtm_Lito_X1_3-3-4-2'    AbsoluteAltitude    no
+  'dvtm_Lito_X1_3-3-5-1'    RelativeAltitude    no
+  'dvtm_Lito_X1_3-4-3'      GimbalInfo          DJI GimbalInfo
   'dvtm_Mavic4_1-1-5'       SerialNumber        no
   'dvtm_Mavic4_1-1-10'      Model               no
   'dvtm_Mavic4_2-3'         FrameInfo           DJI FrameInfo
@@ -11226,6 +11514,19 @@ for a given protocol should be considered to have the default value of 0.
   'dvtm_Mini4_Pro_3-2-11-1' FNumber             no
   'dvtm_Mini4_Pro_3-2-32-1' ColorTemperature    no
   'dvtm_Mini4_Pro_3-2-37-1' Temperature         no
+  'dvtm_NEO2_1-1-5'         SerialNumber        no
+  'dvtm_NEO2_1-1-10'        Model               no
+  'dvtm_NEO2_2-2-3-1'       SerialNumber2       no
+  'dvtm_NEO2_2-3'           FrameInfo           DJI FrameInfo
+  'dvtm_NEO2_3-1-1'         FrameNumber         no
+  'dvtm_NEO2_3-1-2'         TimeStamp           no
+  'dvtm_NEO2_3-2-2-1'       ISO                 no
+  'dvtm_NEO2_3-2-4-1'       ShutterSpeed        no
+  'dvtm_NEO2_3-2-6-1'       ColorTemperature    no
+  'dvtm_NEO2_3-2-10-1'      FNumber             no
+  'dvtm_NEO2_3-4-3'         DroneInfo           DJI DroneInfo
+  'dvtm_NEO2_3-4-4-1'       GPSInfo             DJI GPSInfo
+  'dvtm_NEO2_3-4-4-2'       AbsoluteAltitude    no
   'dvtm_PP-101_1-1-5'       SerialNumber        no
   'dvtm_PP-101_1-1-10'      Model               no
   'dvtm_PP-101_2-3'         FrameInfo           DJI FrameInfo
@@ -11235,41 +11536,74 @@ for a given protocol should be considered to have the default value of 0.
   'dvtm_PP-101_3-2-10-1'    ShutterSpeed        no
   'dvtm_PP-101_3-2-24-1'    ColorTemperature    no
   'dvtm_ac203_1-1-5'        SerialNumber        no
+  'dvtm_ac203_1-1-6'        FirmwareVersion     no
   'dvtm_ac203_1-1-10'       Model               no
   'dvtm_ac203_2-3'          FrameInfo           DJI FrameInfo
   'dvtm_ac203_3-1-1'        FrameNumber         no
   'dvtm_ac203_3-2-3-1'      ISO                 no
   'dvtm_ac203_3-2-4-1'      ShutterSpeed        no
+  'dvtm_ac203_3-2-5-1'      Zoom                no
   'dvtm_ac203_3-2-6-1'      ColorTemperature    no
+  'dvtm_ac203_3-2-9-1'      Quaternion1         no
+  'dvtm_ac203_3-2-9-2'      Quaternion2         no
+  'dvtm_ac203_3-2-9-3'      Quaternion3         no
+  'dvtm_ac203_3-2-9-4'      Quaternion4         no
   'dvtm_ac203_3-2-10-2'     AccelerometerX      no
   'dvtm_ac203_3-2-10-3'     AccelerometerY      no
   'dvtm_ac203_3-2-10-4'     AccelerometerZ      no
+  'dvtm_ac203_3-2-11-1'     Sharpness           no
+  'dvtm_ac203_3-2-12-1'     NoiseReduction      no
   'dvtm_ac203_3-4-2-1'      GPSInfo             DJI GPSInfo
   'dvtm_ac203_3-4-2-2'      GPSAltitude         no
   'dvtm_ac203_3-4-2-6-1'    GPSDateTime         no
   'dvtm_ac204_1-1-5'        SerialNumber        no
+  'dvtm_ac204_1-1-6'        FirmwareVersion     no
   'dvtm_ac204_1-1-10'       Model               no
   'dvtm_ac204_2-3'          FrameInfo           DJI FrameInfo
   'dvtm_ac204_3-1-1'        FrameNumber         no
   'dvtm_ac204_3-2-3-1'      ISO                 no
   'dvtm_ac204_3-2-4-1'      ShutterSpeed        no
+  'dvtm_ac204_3-2-5-1'      Zoom                no
   'dvtm_ac204_3-2-6-1'      ColorTemperature    no
+  'dvtm_ac204_3-2-9-1'      Quaternion1         no
+  'dvtm_ac204_3-2-9-2'      Quaternion2         no
+  'dvtm_ac204_3-2-9-3'      Quaternion3         no
+  'dvtm_ac204_3-2-9-4'      Quaternion4         no
   'dvtm_ac204_3-2-10-2'     AccelerometerX      no
   'dvtm_ac204_3-2-10-3'     AccelerometerY      no
   'dvtm_ac204_3-2-10-4'     AccelerometerZ      no
+  'dvtm_ac204_3-2-11-1'     Sharpness           no
+  'dvtm_ac204_3-2-12-1'     NoiseReduction      no
   'dvtm_ac204_3-4-2-1'      GPSInfo             DJI GPSInfo
   'dvtm_ac204_3-4-2-2'      GPSAltitude         no
   'dvtm_ac204_3-4-2-6-1'    GPSDateTime         no
   'dvtm_ac206_1-1-5'        SerialNumber        no
+  'dvtm_ac206_1-1-6'        FirmwareVersion     no
   'dvtm_ac206_1-1-10'       Model               no
+  'dvtm_ac206_1-9-1'        EIS                 no
+  'dvtm_ac206_1-10-1'       IMUSamplingRate     no
+  'dvtm_ac206_1-11-1'       SensorFrameRate     no
+  'dvtm_ac206_1-15-1'       FilmToneColorFilter no
   'dvtm_ac206_2-3'          FrameInfo           DJI FrameInfo
+  'dvtm_ac206_2-4-1'        ColorMode           no
+  'dvtm_ac206_2-5-1'        FOV                 no
   'dvtm_ac206_3-1-1'        FrameNumber         no
   'dvtm_ac206_3-2-3-1'      ISO                 no
   'dvtm_ac206_3-2-4-1'      ShutterSpeed        no
+  'dvtm_ac206_3-2-5-1'      Zoom                no
   'dvtm_ac206_3-2-6-1'      ColorTemperature    no
+  'dvtm_ac206_3-2-9-1'      Quaternion1         no
+  'dvtm_ac206_3-2-9-2'      Quaternion2         no
+  'dvtm_ac206_3-2-9-3'      Quaternion3         no
+  'dvtm_ac206_3-2-9-4'      Quaternion4         no
   'dvtm_ac206_3-2-10-2'     AccelerometerX      no
   'dvtm_ac206_3-2-10-3'     AccelerometerY      no
   'dvtm_ac206_3-2-10-4'     AccelerometerZ      no
+  'dvtm_ac206_3-2-11-1'     Sharpness           no
+  'dvtm_ac206_3-2-12-1'     NoiseReduction      no
+  'dvtm_ac206_3-2-13-3'     Barometer           no
+  'dvtm_ac206_3-2-14-1'     FocalLength         no
+  'dvtm_ac206_3-2-15-1'     FNumber             no
   'dvtm_ac206_3-4-2-1'      GPSInfo             DJI GPSInfo
   'dvtm_ac206_3-4-2-2'      GPSAltitude         no
   'dvtm_ac206_3-4-2-6-1'    GPSDateTime         no
@@ -11324,6 +11658,20 @@ for a given protocol should be considered to have the default value of 0.
   'dvtm_wa345e_3-3-4-6-1'   GPSDateTime         no
   'dvtm_wa345e_3-3-5-1'     RelativeAltitude    no
   'dvtm_wa345e_3-4-3'       GimbalInfo          DJI GimbalInfo
+  'dvtm_wm260_1-1-5'        SerialNumber        no
+  'dvtm_wm260_1-1-10'       Model               no
+  'dvtm_wm260_2-3'          FrameInfo           DJI FrameInfo
+  'dvtm_wm260_3-1-1'        FrameNumber         no
+  'dvtm_wm260_3-1-2'        TimeStamp           no
+  'dvtm_wm260_3-2-9-1'      ISO                 no
+  'dvtm_wm260_3-2-10-1'     ShutterSpeed        no
+  'dvtm_wm260_3-2-11-1'     FNumber             no
+  'dvtm_wm260_3-3-3'        DroneInfo           DJI DroneInfo
+  'dvtm_wm260_3-3-4-1'      GPSInfo             DJI GPSInfo
+  'dvtm_wm260_3-3-4-2'      AbsoluteAltitude    no
+  'dvtm_wm260_3-3-4-6-1'    GPSDateTime         no
+  'dvtm_wm260_3-3-5-1'      RelativeAltitude    no
+  'dvtm_wm260_3-4-3'        GimbalInfo          DJI GimbalInfo
   'dvtm_wm261_1-1-5'        SerialNumber        no
   'dvtm_wm261_1-1-10'       Model               no
   'dvtm_wm261_2-3'          FrameInfo           DJI FrameInfo
@@ -11881,6 +12229,7 @@ Tags extracted from FLIR Public image Format (FPF) files.
   0x1047   GrainEffectRoughness                 int32s
   0x1048   ColorChromeEffect                    int32s
   0x1049   BWAdjustment                         int8s
+  0x104a   SmoothSkinEffect                     int32s
   0x104b   BWMagentaGreen                       int8s
   0x104c   GrainEffectSize                      int16u
   0x104d   CropMode                             int16u
@@ -11930,6 +12279,9 @@ Tags extracted from FLIR Public image Format (FPF) files.
   0x144b   WBGreen                              int16u
   0x144c   WBBlue                               int16u
   0x144d   RollAngle                            rational64s
+  0x1457   AreaOptimalDRange                    int16u
+  0x1458   AreaOptimalDRangeNight               int16u
+  0x1459   IQPriorityNoiseReduction             int8u
   0x3803   VideoRecordingMode                   int32u
   0x3804   PeripheralLighting                   int16u
   0x3806   VideoCompression                     int16u
@@ -12887,6 +13239,50 @@ Tags extracted from the MP4 "fdsc" timed metadata when the ExtractEmbedded
      23    SerialNumber                         no
      87    OtherSerialNumber                    no
     102    Model                                no
+
+=head2 Hasselblad Tags
+
+Tags extracted from the maker notes of Hasselblad cameras.  Relatively few
+tags are currently known.  Use the Unknown (-u) option to see all of the
+unknown information, and please report back if you discover what any of it
+means.
+
+  Tag ID   Tag Name                             Writable
+  ------   --------                             --------
+  0x0005   WhiteBalance                         no
+  0x0011   SensorCode                           int32u
+  0x0012   HasselbladModelID                    int32u
+  0x0015   HasselbladModel                      string
+  0x0016   CoatingCode                          int32u
+  0x0017   FocusInfo                            Hasselblad FocusInfo
+  0x0028   PhocusSoftwareVersion                string
+  0x0047   AFBox                                int16u[7]
+  0x004a   ShutterMode                          int16u
+  0x004b   AFDiag                               Hasselblad AFDiag
+  0x005b   DriveMode                            int32s
+  0x0060   UnknownID                            string
+  0x0061   SerialNumber                         string
+  0x0079   SubjectInfo                          Hasselblad SubjectInfo
+
+=head3 Hasselblad FocusInfo Tags
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+      0    FocusMode                            int8u
+      5    FocusDetectionFlag?                  int8u
+
+=head3 Hasselblad AFDiag Tags
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+      0    FocusMode2                           no
+    805    FocusPointMode                       int8u
+
+=head3 Hasselblad SubjectInfo Tags
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+      0    SubjectsDetected                     int8u
 
 =head2 HP Tags
 
@@ -15939,8 +16335,27 @@ These tags are extracted from encrypted data in images from the Z6III.
      14    FirmwareVersion2                     no
      24    FirmwareVersion3                     no
      36    NumberOffsets                        no
+     48    SequenceOffset                       Nikon SeqInfoZ9
+                                                Nikon SeqInfoZ6iiiv2
     136    OrientationOffset                    Nikon OrientationInfo
     144    MenuOffset                           Nikon MenuSettingsZ6III
+                                                Nikon MenuSettingsZ6IIIv2
+
+=head3 Nikon SeqInfoZ9 Tags
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+     32    FocusShiftShooting                   int8u~
+     40    IntervalShooting                     int16u~
+     42    IntervalFrame                        int16u
+
+=head3 Nikon SeqInfoZ6iiiv2 Tags
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+     32    FocusShiftShooting                   int8u~
+     42    IntervalShooting                     int16u~
+     44    IntervalFrame                        int16u
 
 =head3 Nikon MenuSettingsZ6III Tags
 
@@ -16011,6 +16426,49 @@ These tags are used by the Z6III.
    2480    SaveFocusPosition?                   int8u
    2487    SilentPhotography?                   int8u
    2496    AirplaneMode?                        int8u
+
+=head3 Nikon MenuSettingsZ6IIIv2 Tags
+
+These tags are used by the Z6III.
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+    360    SingleFrame                          int8u
+    364    HighFrameRate                        int8u
+    448    MultipleExposureMode                 int8u
+    450    MultiExposureShots                   int8u
+    480    IntervalDurationHours                int32u
+    484    IntervalDurationMinutes              int32u
+    488    IntervalDurationSeconds              int32u
+    496    Intervals                            int32u
+    500    ShotsPerInterval                     int32u
+    504    IntervalExposureSmoothing            int8u
+    506    IntervalPriority                     int8u
+    540    FocusShiftNumberShots                int8u
+    544    FocusShiftStepWidth                  int8u
+    548    FocusShiftInterval                   int8u~
+    552    FocusShiftExposureLock               int8u
+    618    PhotoShootingMenuBankImageArea       int8u
+    634    AutoISO                              int8u
+    636    ISOAutoHiLimit?                      int16u
+    706    DiffractionCompensation              int8u
+    710    NikonMeteringMode                    int8u
+    712    FlashControlMode                     int8u
+    718    FlashGNDistance?                     no
+    722    FlashOutput?                         int8u
+    730    FlashWirelessOption?                 int8u
+    732    FlashRemoteControl?                  int8u
+    736    FlashMasterControlMode               int8u
+    738    FlashMasterCompensation?             int8s
+    742    FlashMasterOutput?                   int8u
+    822    VRMode                               int8u
+    832    AFAreaMode                           int8u
+    866    SubjectDetection                     int8u
+    912    LinkVRToFocusPoint?                  int8u
+   1167    CustomSettingsZ6III                  NikonCustom SettingsZ6III
+   2212    Language?                            int8u
+   2214    TimeZone                             int8u
+   2220    MonitorBrightness?                   int8u
 
 =head3 Nikon ShotInfoZ7II Tags
 
@@ -16110,14 +16568,6 @@ These tags are extracted from encrypted data in images from the Z8.
     128    AutoCaptureOffset                    Nikon AutoCaptureInfo
     132    OrientOffset                         Nikon OrientationInfo
     140    MenuOffset                           Nikon MenuInfoZ8
-
-=head3 Nikon SeqInfoZ9 Tags
-
-  Index1   Tag Name                             Writable
-  ------   --------                             --------
-     32    FocusShiftShooting                   int8u~
-     40    IntervalShooting                     int16u~
-     42    IntervalFrame                        int16u
 
 =head3 Nikon AutoCaptureInfo Tags
 
@@ -17282,6 +17732,8 @@ cameras such as the Z6 and Z7, and NRW images from some Coolpix cameras.
   ------   --------                             --------
   0x0005   DistortionInfo                       Nikon DistortionInfo
   0x0006   VignetteInfo                         Nikon VignetteInfo
+  0x0007   ChromaticAberrationInfo              Nikon ChromaticAberrationInfo
+  0x0008   OpticalCenterShift                   Nikon OpticalCenterShift
 
 =head3 Nikon DistortionInfo Tags
 
@@ -17292,15 +17744,38 @@ cameras such as the Z6 and Z7, and NRW images from some Coolpix cameras.
      20    RadialDistortionCoefficient1         rational64s~
      28    RadialDistortionCoefficient2         rational64s~
      36    RadialDistortionCoefficient3         rational64s~
+     64    RadialDistortionCoefficient4         rational64s~
 
 =head3 Nikon VignetteInfo Tags
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
       0    VignetteCorrectionVersion            string[4]
+     20    VignetteCoefficient4                 rational64s~
      36    VignetteCoefficient1                 rational64s~
      52    VignetteCoefficient2                 rational64s~
      68    VignetteCoefficient3                 rational64s~
+     96    VignetteAppliedStrength              rational64s~
+
+=head3 Nikon ChromaticAberrationInfo Tags
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+      0    ChromaticAberrationCorrectionVersion string[4]
+     20    ChromaticAberrationRedCoefficient1   rational64s~
+     28    ChromaticAberrationRedCoefficient2   rational64s~
+     44    ChromaticAberrationRedCoefficient3   rational64s~
+     56    ChromaticAberrationBlueCoefficient1  rational64s~
+     64    ChromaticAberrationBlueCoefficient2  rational64s~
+     80    ChromaticAberrationBlueCoefficient3  rational64s~
+
+=head3 Nikon OpticalCenterShift Tags
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+      0    OpticalCenterShiftVersion            string[4]
+      4    OpticalCenterShiftX                  rational64s~
+     12    OpticalCenterShiftY                  rational64s~
 
 =head3 Nikon AVI Tags
 
@@ -17392,6 +17867,7 @@ videos from some Nikon cameras.
   0x0032       AudioChannels                    no
   0x0033       AudioBitsPerSample               no
   0x0034       AudioSampleRate                  no
+  0x1001       Rating                           no
   0x1002       NikonDateTime                    no
   0x1013       ElectronicVR                     no
   0x110829a    ExposureTime                     no
@@ -18270,7 +18746,8 @@ Custom settings for the D5100.
    20.1    ImageReviewTime                      int8u & 0xe0
    20.2    LiveViewMonitorOffTime               int8u & 0x1c
    21.1    PlaybackMenusTime                    int8u & 0xe0
-   23.1    ManualFlashOutput                    int8u & 0x1f
+   23.1    InternalFlash                        int8u & 0xc0
+   23.2    ManualFlashOutput                    int8u & 0x1f
 
 =head3 NikonCustom SettingsD5200 Tags
 
@@ -19681,6 +20158,7 @@ any information found here will be extracted, even if the tag is not listed.
   0x0500   WhiteBalance2                        int16u
   0x0501   WhiteBalanceTemperature              int16u
   0x0502   WhiteBalanceBracket                  int16s
+           WhiteBalanceFineTune                 int16s[2]
   0x0503   CustomSaturation                     int16s[3]~
   0x0504   ModifiedSaturation                   int16u
   0x0505   ContrastSetting                      int16s[3]
@@ -20458,6 +20936,7 @@ This information is written by the X1, X2, X VARIO and T.
   ------   --------                             --------
   0x0303   LensType                             string
   0x0305   SerialNumber                         int32u
+  0x0404   AFConfiguration                      Panasonic AFConfiguration
   0x0407   OriginalFileName                     string
   0x0408   OriginalDirectory                    string
   0x040a   FocusInfo                            Panasonic FocusInfo
@@ -20465,8 +20944,20 @@ This information is written by the X1, X2, X VARIO and T.
   0x0410   ShotInfo                             Panasonic ShotInfo
   0x0412   FilmMode                             string
   0x0413   WB_RGBLevels                         rational64u[3]
+  0x0418   RawImageSize                         int16u
+  0x041e   AFModeSelector                       int8u
+  0x044d   AFPointPosition                      rational64s[2]
   0x0500   InternalSerialNumber                 undef
   0x05ff   CameraIFD                            PanasonicRaw CameraIFD
+
+=head3 Panasonic AFConfiguration Tags
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+      0    AFMode                               int8u
+      1    FocusRange                           int8u
+      2    AFDetection                          int8u
+      3    FocusMode                            int8u
 
 =head3 Panasonic FocusInfo Tags
 
@@ -20669,6 +21160,8 @@ These tags are used in Pentax/Asahi/Ricoh cameras.
   0x0095   SkinToneCorrection                   int8s[2]
            SkinToneCorrection                   int8s[3]
   0x0096   ClarityControl                       int8s[2]
+  0x0098   CropMode                             int8u[3]
+  0x0099   SnapFocusDistance                    int8u[3]
   0x009e   HDF                                  int8u
   0x0200   BlackPoint                           int16u[4]
   0x0201   WhitePoint                           int16u[4]
@@ -20727,6 +21220,7 @@ These tags are used in Pentax/Asahi/Ricoh cameras.
   0x023f   Model                                string
   0x0243   PixelShiftInfo                       Pentax PixelShiftInfo
   0x0245   AFPointInfo                          Pentax AFPointInfo
+  0x0247   ImageControl                         Pentax ImageControl
   0x03fe   DataDump                             no
   0x03ff   TempInfo                             Pentax TempInfo
            UnknownInfo                          Pentax UnknownInfo
@@ -21293,6 +21787,28 @@ AF point information written by the K-1.
       4    AFPointsInFocus                      no
     4.1    AFPointsSelected                     no
     4.2    AFPointsSpecial                      no
+
+=head3 Pentax ImageControl Tags
+
+  Index2   Tag Name                             Writable
+  ------   --------                             --------
+      0    Saturation                           int16s
+      1    Hue                                  int16s
+      2    HighLowKey                           int16s
+      3    Contrast                             int16s
+      4    ContrastHighlight                    int16s
+      5    ContrastShadow                       int16s
+      6    Sharpness                            int16s
+      8    RetroToning                          int16s
+      9    Shading                              int16s
+     10    Clarity                              int16s
+     13    BWToning                             int16s
+     14    BleachBypassToning                   int16s
+     15    HDRToning                            int16s
+     16    HDRToneLevel                         int16s
+     17    BWFilter                             int8u[4]~
+     19    BWGrainEffect                        int16s
+     21    CrossProcessingColorTone             int16s
 
 =head3 Pentax TempInfo Tags
 
@@ -23642,7 +24158,7 @@ substitution cipher, but the deciphered values are listed below.
   ------   --------                             --------
       0    SonyMaxAperture                      int8u
       1    SonyMinAperture                      int8u
-     32    Shutter                              int16u[3]
+     32    ShutterType                          int16u[3]
      49    FlashStatus                          int8u
      50    ShutterCount                         int32u
      58    SonyExposureTime                     int16u
@@ -23674,7 +24190,7 @@ Valid from July 2015 for ILCE-6100/6300/6400/6500/6600/7C/7M3/7RM2/7RM3/7RM4/
   ------   --------                             --------
       0    SonyMaxAperture                      int8u
       1    SonyMinAperture                      int8u
-     38    Shutter                              int16u[3]
+     38    ShutterType                          int16u[3]
      57    FlashStatus                          int8u
      58    ShutterCount                         int32u
      70    SonyExposureTime                     int16u
@@ -23713,7 +24229,7 @@ Valid from July 2020 for ILCE-1/7SM3, ILME-FX3.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
-     38    Shutter                              int16u[3]
+     38    ShutterType                          int16u[3]
      57    FlashStatus                          int8u
      58    ShutterCount                         int32u
      70    SonyExposureTime                     int16u
@@ -23777,9 +24293,9 @@ DSC-HX50V, DSC-QX10/QX100.
 =head3 Sony Tag9400c Tags
 
 Valid for DSC-HX60V/HX80/HX90V/HX99/HX350/HX400V/QX30/RX0/RX1RM2/RX10/
-RX10M2/RX10M3/RX10M4/RX100M3/RX100M4/RX100M5/RX100M5A/RX100M6/RX100M7/WX220/
-WX350/WX500, ILCE-1/7/7C/7R/7S/7M2/7M3/7RM2/7RM3/7RM4/7SM2/7SM3/9/9M2/5000/
-5100/6000/6100/6300/6400/6500/6600/QX1, ILCA-68/77M2/99M2.
+RX10M2/RX10M3/RX10M4/RX10M5/RX100M3/RX100M4/RX100M5/RX100M5A/RX100M6/
+RX100M7/WX220/WX350/WX500, ILCE-1/7/7C/7R/7S/7M2/7M3/7RM2/7RM3/7RM4/7SM2/
+7SM3/9/9M2/5000/5100/6000/6100/6300/6400/6500/6600/QX1, ILCA-68/77M2/99M2.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
@@ -23791,6 +24307,7 @@ WX350/WX500, ILCE-1/7/7C/7R/7S/7M2/7M3/7RM2/7RM3/7RM4/7SM2/7SM3/9/9M2/5000/
      30    SequenceLength                       int8u
      41    CameraOrientation                    int8u
      42    Quality2                             int8u
+     68    ShutterType                          int8u~
      83    ModelReleaseYear                     int8u~
     307    ShutterType                          int8u
     313    ShutterType                          int8u
@@ -24488,7 +25005,7 @@ still proprietary) Adobe format.
            MakerNoteGE                          GE
            MakerNoteGE2                         FujiFilm
            MakerNoteGoogle                      Google HDRPlusMakerNote
-           MakerNoteHasselblad                  Unknown
+           MakerNoteHasselblad                  Hasselblad
            MakerNoteHP                          HP
            MakerNoteHP2                         HP Type2
            MakerNoteHP4                         HP Type4
@@ -25012,6 +25529,7 @@ These tags are found in IFD0 of Panasonic/Leica RAW, RW2 and RWL images.
   0x1101   FocusStepCount                       no
   0x1102   FlashFired                           no
   0x1105   ZoomPosition                         no
+  0x1106   FocusPosition                        no
   0x1200   LensAttached                         no
   0x1201   LensTypeMake                         no
   0x1202   LensTypeModel                        no
@@ -27102,7 +27620,7 @@ QuickTime-based (eg. MP4, MOV, HEIF, AVIF), RIFF-based (eg. WAV, AVI, WebP),
 PDF, SVG and GIF files, and ID3v2 metadata.  The suggested ExifTool
 command-line arguments for reading C2PA metadata are C<-jumbf:all -G3 -b -j
 -u -struct>.  This metadata may be deleted from writable JPEG, PNG, WebP,
-TIFF-based, and QuickTime-based files by deleting the JUMBF group with
+GIF, TIFF-based, and QuickTime-based files by deleting the JUMBF group with
 C<-jumbf:all=>.  The C2PA JUMBF metadata may be extracted as a block via the
 JUMBF tag.  See L<https://c2pa.org/specifications/> for the C2PA
 specification.
@@ -27140,6 +27658,7 @@ specification.
   'ihdr'   ImageHeader                          Jpeg2000 ImageHeader
   'inst'   InstructionSet                       no
   'jP  '   JP2Signature                         no
+  'jbrd'   JPEGReconstructionData               JXL jbrd
   'jp2c'   ContiguousCodestream                 no
            PreviewImage                         no
   'jp2h'   JP2Header                            Jpeg2000
@@ -27149,8 +27668,8 @@ specification.
   'json'   JSONData                             JSON
   'jumb'   JUMBFBox                             Jpeg2000
   'jumd'   JUMBFDescr                           Jpeg2000 JUMD
-  'jxlc'   JXLCodestream                        no
-  'jxlp'   PartialJXLCodestream                 no
+  'jxlc'   JXLCodestream                        JXL
+  'jxlp'   PartialJXLCodestream                 JXL
   'lbl '   Label                                no
   'mdat'   MediaData                            no
   'mp7b'   MPEG7Binary                          no
@@ -27248,6 +27767,44 @@ Information extracted from the JUMBF description box.
       4    DisplayXResolution                   no
       8    DisplayYResolutionUnit               no
       9    DisplayXResolutionUnit               no
+
+=head2 JXL Tags
+
+Information extracted from a JPEG XL codestream.
+
+  Tag Name                                      Writable
+  --------                                      --------
+  ImageHeight                                   no
+  ImageWidth                                    no
+  Orientation                                   no
+
+=head3 JXL jbrd Tags
+
+Tags extracted from the JXL JPEG Bitstream Reconstruction Data ('jbrd' box).
+Note that the algorithm for storing metadata in a JXL file changes
+completely if the file contains a jbrd box before the main image.  With
+these files, the main EXIF and XMP are stored in the normal Exif/xml or
+compressed brob boxes only until they reach the size limit of a JPEG
+segment.  Beyond this, extended EXIF and XMP are stored in the compressed
+Brotli stream of the jbrd box, along with JPEG Comments and other APP data
+(except ICC Profiles which are stored in the JPEG XL codestream and not
+writable by ExifTool).
+
+The ExifTool support for a jbrd-JXL file is thus the same as for a JPEG
+file, and any edits made to the JXL by ExifTool will be propagated to the
+JPEG file if converted back using the djxl utility.
+
+By default the jbrd box is preserved when deleting all metadata (eg
+C<-all=>). However, the jbrd box itself may be deleted while preserving
+EXIF, XMP and ICC by deleting the JPEGReconstructionData tag (eg.
+C<-JPEGReconstructionData=> on the command line). This deletes the JPEG
+reconstruction data and returns the JXL to a "normal" metadata layout rather
+than the insane jbrd-JXL structure.
+
+  Tag Name                                      Writable
+  --------                                      --------
+  JPEGData                                      JPEG
+  JPEGReconstructionData                        yes!
 
 =head2 APP12 Tags
 
@@ -30229,8 +30786,8 @@ L<http://www.pauldebevec.com/Research/HDR/PFM/> for the specification.
 The tags listed in the PDF tables below are those which are used by ExifTool
 to extract meta information, but they are only a small fraction of the total
 number of available PDF tags.  See
-L<http://www.adobe.com/devnet/pdf/pdf_reference.html> for the official PDF
-specification.
+L<https://web.archive.org/web/20210125064408/https://www.adobe.com/devnet/pdf/pdf_reference.html>
+for the official PDF specification.
 
 ExifTool supports reading and writing PDF documents up to version 2.0,
 including support for RC4, AES-128 and AES-256 encryption.  A
@@ -31035,6 +31592,7 @@ for the official QuickTime specification.
   'mdat-size'          MediaDataSize            no
   'meco'               OtherMeta                QuickTime OtherMeta
   'meta'               Meta                     QuickTime Meta
+  'mini'               Mini                     Mini
   'moof'               MovieFragment            QuickTime MovieFragment
   'moov'               Movie                    QuickTime Movie
   'mpvd'               MotionPhotoVideo         undef
@@ -31044,8 +31602,9 @@ for the official QuickTime specification.
   'prrt'               ARDroneTelemetry         no
   'sefd'               SamsungTrailer           Samsung Trailer
   'skip'               CanonSkip                Canon Skip
+                       SkipInfoBE               QuickTime SkipInfo
+                       SkipInfoLE               QuickTime SkipInfo
                        PreviewImage             no
-                       SkipInfo                 QuickTime Stream
                        LigoGPSInfo              -
                        Skip?                    no
   'thm '               ThumbnailImage           no
@@ -31061,6 +31620,7 @@ for the official QuickTime specification.
                        UUID-Canon2              Canon uuid2
                        SensorData               QuickTime Tags360Fly
                        SensorData               no
+                       UUID-Vivo                Vivo
                        JUMBF                    Jpeg2000
                        CBOR                     CBOR
                        PreviewImage             no
@@ -31073,7 +31633,7 @@ for the official QuickTime specification.
 The tags below are extracted from timed metadata in QuickTime and other
 formats of video files when the ExtractEmbedded option is used.  Although
 most of these tags are combined into the single table below, ExifTool
-currently reads 124 different types of timed GPS metadata.
+currently reads 128 different types of timed GPS metadata.
 
   Tag ID                 Tag Name               Writable
   ------                 --------               --------
@@ -31347,6 +31907,9 @@ changed via the config file.
                 SmartstyleRenderingVersion      no
   'smartstyle.tone' SmartstyleTone              no
   'software'    Software                        yes
+  'spatial.aggressors-seen'
+                SpatialAggressorsSeen           yes
+  'spatial.format-version' SpatialFormatVersion yes
   'still-image-time' StillImageTime             no
   'title'       Title                           yes
   'version'     Version                         yes
@@ -31380,6 +31943,7 @@ VideoKeys family 1 gorup.
   'camera.framereadouttimeinmicroseconds'
                         FrameReadoutTime        yes
   'camera.identifier'   CameraIdentifier        yes
+  'camera.lens_irisfnumber' LensIrisFNumber     yes
   'camera.lens_model'   LensModel               yes
   'com.apple.photos.captureMode' CaptureMode    yes
 
@@ -31479,6 +32043,7 @@ Tags found in Pittasoft Blackvue dashcam "free" data.
   ------   --------                             --------
       0    MajorBrand                           no
       1    MinorVersion                         no
+           CompatibleBrand                      no
       2    CompatibleBrands                     no+
 
 =head3 QuickTime OtherMeta Tags
@@ -31501,7 +32066,7 @@ Tags found in Pittasoft Blackvue dashcam "free" data.
   'bxml'   BinaryXML?                           no
   'dinf'   DataInfo                             QuickTime DataInfo
   'free'   Free?                                no
-  'grpl'   Unknown_grpl                         QuickTime grpl
+  'grpl'   GroupsList                           QuickTime GroupsList
   'hdlr'   Handler                              QuickTime Handler
   'idat'   MetaImageSize                        no
   'iinf'   ItemInformation                      QuickTime ItemInfo
@@ -31538,11 +32103,21 @@ MP4 data reference box.
   'url '   URL                                  no
   'urn '   URN                                  no
 
-=head3 QuickTime grpl Tags
+=head3 QuickTime GroupsList Tags
 
   Tag ID   Tag Name                             Writable
   ------   --------                             --------
-  [no tags known]
+  'altr'   Alternatives                         no
+  'ster'   StereoImage                          QuickTime StereoImage
+
+=head3 QuickTime StereoImage Tags
+
+  Index4   Tag Name                             Writable
+  ------   --------                             --------
+      1    StereoImageGroupID                   no
+      2    StereoImageEntities                  no
+      3    StereoImageLeftID                    no
+      4    StereoImageRightID                   no
 
 =head3 QuickTime Handler Tags
 
@@ -31594,6 +32169,7 @@ QuickTimeHandler option may be set to 0 to avoid this.
   'covr'       CoverArt                         string
   'cpil'       Compilation                      int8s
   'cprt'       Copyright                        string
+  'cust'       CameraInfo                       string
   'desc'       Description                      string/
   'disk'       DiskNumber                       undef
   'dscp'       Description                      string/
@@ -32185,9 +32761,11 @@ Child atoms found in "sinf" and/or "pinf" atoms.
   'colr'   ColorRepresentation                  QuickTime ColorRep
   'fiel'   VideoFieldOrder                      no
   'gama'   Gamma                                no
+  'hfov'   HorizontalFieldOfView                no
   'pasp'   PixelAspectRatio                     no
   'st3d'   Stereoscopic3D                       no
   'sv3d'   SphericalVideo                       QuickTime sv3d
+  'vexu'   VideoExtendedUsage                   QuickTime vexu
 
 =head3 QuickTime CleanAperture Tags
 
@@ -32216,6 +32794,7 @@ for the specification.
   'cbmp'   CubemapProj                          QuickTime cbmp
   'equi'   EquirectangularProj                  QuickTime equi
   'prhd'   ProjectionHeader                     QuickTime prhd
+  'prji'   ProjectionInfo                       no
 
 =head3 QuickTime cbmp Tags
 
@@ -32240,6 +32819,33 @@ for the specification.
       1    PoseYawDegrees                       no
       2    PosePitchDegrees                     no
       3    PoseRollDegrees                      no
+
+=head3 QuickTime vexu Tags
+
+  Tag ID   Tag Name                             Writable
+  ------   --------                             --------
+  'eyes'   Eyes                                 QuickTime eyes
+  'proj'   Projection                           QuickTime proj
+
+=head3 QuickTime eyes Tags
+
+  Tag ID   Tag Name                             Writable
+  ------   --------                             --------
+  'cams'   StereoCameraSystem                   QuickTime cams
+  'cmfy'   StereoComfort                        QuickTime cmfy
+  'stri'   StereoInfo                           no
+
+=head3 QuickTime cams Tags
+
+  Tag ID   Tag Name                             Writable
+  ------   --------                             --------
+  'blin'   Baseline                             no
+
+=head3 QuickTime cmfy Tags
+
+  Tag ID   Tag Name                             Writable
+  ------   --------                             --------
+  'dadj'   DisparityAdjustment                  no
 
 =head3 QuickTime HintSampleDesc Tags
 
@@ -32730,6 +33336,7 @@ writable but they may all be removed by deleting the Nextbase group.
   Tag ID   Tag Name                             Writable
   ------   --------                             --------
   'thma'   ThumbnailImage                       no
+  'tima'   Duration                             no
   'ver '   Version                              no
 
 =head3 QuickTime Profile Tags
@@ -34186,47 +34793,29 @@ Frame rate information stored by some Canon video cameras.
 These tags are extracted from STANAG-4609 MISB (Motion Industry Standards
 Board) KLV-format metadata in M2TS videos.
 
-  Tag ID                           Tag Name     Writable
-  ------                           --------     --------
-  '060E2B34030101010E01030302000000' Security   MISB Security
+  Tag ID                       Tag Name         Writable
+  ------                       --------         --------
   '060e2b3402030101434e415644494147'
-                                   ChurchillNav MISB ChurchillNav
+                               ChurchillNav     MISB ChurchillNav
   '060e2b34020b01010e01030101000000'
-                                   UASDataLink  MISB UASDatalink
-  '<other>'                        Unknown      MISB Unknown
-
-=head3 MISB Security Tags
-
-Tags extracted from the MISB ST 0102.11 Security Metadata local set.
-
-  Tag ID   Tag Name                             Writable
-  ------   --------                             --------
-  0x0001   SecurityClassification               no
-  0x0002   ClassifyingCountryCodeMethod         no
-  0x0003   ClassifyingCountry                   no
-  0x0004   SecuritySCI-SHIInformation           no
-  0x0005   Caveats                              no
-  0x0006   ReleasingInstructions                no
-  0x0007   ClassifiedBy                         no
-  0x0008   DerivedFrom                          no
-  0x0009   ClassificationReason                 no
-  0x000a   DeclassificationDate                 no
-  0x000b   ClassificationAndMarkingSystem       no
-  0x000c   ObjectCountryCodingMethod            no
-  0x000d   ObjectCountryCodes                   no
-  0x000e   ClassificationComments               no
-  0x000f   UMID                                 no
-  0x0010   StreamID                             no
-  0x0011   TransportStreamID                    no
-  0x0015   ItemDesignatorID                     no
-  0x0016   SecurityVersion                      no
-  0x0017   ClassifyingCountryCodingMethodDate   no
-  0x0018   ObjectCountryCodingMethodDate        no
+                               UASDatalink      MISB UASDatalink
+  '060e2b34020b01010e01030301000000'
+                               Georegistration  MISB Georegistration
+  '060e2b34020b01010e01030302000000'
+                               CompositeImaging MISB CompositeImaging
+  '060e2b34020b01010e01030306000000' VMTI       MISB VMTI
+  '060e2b34020b01010e0103030c000000' RangeImage MISB RangeImage
+  '060e2b34020b01010e0103030d000000' SAR        MISB SAR
+  '060e2b34020b01010e01030322000000'
+                               Geopositioning   MISB Geopositioning
+  '060e2b34030101010e01030302000000' Security   MISB Security
+  '<other>'                    Unknown          MISB Unknown
 
 =head3 MISB ChurchillNav Tags
 
 Proprietary tags used by Churchill Navigation units.  These tags are all
-currently unknown, but extracted with the Unknown option.
+currently unknown, but extracted with the Unknown option.  They have a
+family 1 group name of "Churchill".
 
   Tag ID   Tag Name                             Writable
   ------   --------                             --------
@@ -34234,115 +34823,184 @@ currently unknown, but extracted with the Unknown option.
 
 =head3 MISB UASDatalink Tags
 
-Tags extracted from the MISB ST 0601.11 UAS Datalink local set.
+Tags extracted from the MISB ST 0601.19 UAS Datalink local set.  These tags
+have a family 1 group name of "UASDatalink", unless they appear in a Segment
+or Amend set in which case their group name will be "Segment" or "Amend".
 
   Tag ID   Tag Name                             Writable
   ------   --------                             --------
-  0x0001   Checksum                             no
-  0x0002   GPSDateTime                          no
-  0x0003   MissionID                            no
-  0x0004   TailNumber                           no
-  0x0005   GPSTrack                             no
-  0x0006   PitchAngle                           no
-  0x0007   RollAngle                            no
-  0x0008   TrueAirspeed                         no
-  0x0009   IndicatedAirspeed                    no
-  0x000a   ProjectIDCode                        no
-  0x000b   SensorName                           no
-  0x000c   ImageCoordinateSystem                no
-  0x000d   GPSLatitude                          no
-  0x000e   GPSLongitude                         no
-  0x000f   GPSAltitude                          no
-  0x0010   HorizontalFieldOfView                no
-  0x0011   VerticalFieldOfView                  no
-  0x0012   SensorRelativeAzimuthAngle           no
-  0x0013   SensorRelativeElevationAngle         no
-  0x0014   SensorRelativeRollAngle              no
-  0x0015   SlantRange                           no
-  0x0016   TargetWidth                          no
-  0x0017   FrameCenterLatitude                  no
-  0x0018   FrameCenterLongitude                 no
-  0x0019   FrameCenterElevation                 no
-  0x001a   OffsetCornerLatitude1                no
-  0x001b   OffsetCornerLongitude1               no
-  0x001c   OffsetCornerLatitude2                no
-  0x001d   OffsetCornerLongitude2               no
-  0x001e   OffsetCornerLatitude3                no
-  0x001f   OffsetCornerLongitude3               no
-  0x0020   OffsetCornerLatitude4                no
-  0x0021   OffsetCornerLongitude4               no
-  0x0022   IcingDetected                        no
-  0x0023   WindDirection                        no
-  0x0024   WindSpeed                            no
-  0x0025   StaticPressure                       no
-  0x0026   DensityAltitude                      no
-  0x0027   AirTemperature                       no
-  0x0028   TargetLocationLatitude               no
-  0x0029   TargetLocationLongitude              no
-  0x002a   TargetLocationElevation              no
-  0x002b   TargetTrackGateWidth                 no
-  0x002c   TargetTrackGateHeight                no
-  0x002d   TargetErrorEstimateCE90              no
-  0x002e   TargetErrorEstimateLE90              no
-  0x002f   GenericFlagData01                    no
-  0x0030   SecurityLocalMetadataSet             MISB Security
-  0x0031   DifferentialPressure                 no
-  0x0032   AngleOfAttack                        no
-  0x0033   VerticalSpeed                        no
-  0x0034   SideslipAngle                        no
-  0x0035   AirfieldBarometricPressure           no
-  0x0036   AirfieldElevation                    no
-  0x0037   RelativeHumidity                     no
-  0x0038   GPSSpeed                             no
-  0x0039   GroundRange                          no
-  0x003a   FuelRemaining                        no
-  0x003b   CallSign                             no
-  0x003c   WeaponLoad                           no
-  0x003d   WeaponFired                          no
-  0x003e   LaserPRFCode                         no
-  0x003f   SensorFieldOfViewName                no
-  0x0040   MagneticHeading                      no
-  0x0041   UAS_LSVersionNumber                  no
-  0x0042   TargetLocationCovarianceMatrix       no
-  0x0043   AlternateLatitude                    no
-  0x0044   AlternateLongitude                   no
-  0x0045   AlternateAltitude                    no
-  0x0046   AlternateName                        no
-  0x0047   AlternateHeading                     no
-  0x0048   EventStartTime                       no
-  0x0049   RVTLocalSet                          MISB Unknown
-  0x004a   VMTIDataSet                          MISB Unknown
-  0x004b   SensorEllipsoidHeight                no
-  0x004c   AlternateEllipsoidHeight             no
-  0x004d   OperationalMode                      no
-  0x004e   FrameCenterHeightAboveEllipsoid      no
-  0x004f   SensorVelocityNorth                  no
-  0x0050   SensorVelocityEast                   no
-  0x0051   ImageHorizonPixelPack                no
-  0x0052   CornerLatitude1                      no
-  0x0053   CornerLongitude1                     no
-  0x0054   CornerLatitude2                      no
-  0x0055   CornerLongitude2                     no
-  0x0056   CornerLatitude3                      no
-  0x0057   CornerLongitude3                     no
-  0x0058   CornerLatitude4                      no
-  0x0059   CornerLongitude4                     no
-  0x005a   FullPitchAngle                       no
-  0x005b   FullRollAngle                        no
-  0x005c   FullAngleOfAttack                    no
-  0x005d   FullSideslipAngle                    no
-  0x005e   MIISCoreIdentifier                   no
-  0x005f   SARMotionImageryData                 MISB Unknown
-  0x0060   TargetWidthExtended                  no
-  0x0061   RangeImageLocalSet                   MISB Unknown
-  0x0062   GeoregistrationLocalSet              MISB Unknown
-  0x0063   CompositeImagingLocalSet             MISB Unknown
-  0x0064   SegmentLocalSet                      MISB Unknown
-  0x0065   AmendLocalSet                        MISB Unknown
-  0x0066   SDCC-FLP                             no
-  0x0067   DensityAltitudeExtended              no
-  0x0068   SensorEllipsoidHeightExtended        no
-  0x0069   AlternateEllipsoidHeightExtended     no
+      1    Checksum                             no
+      2    GPSDateTime                          no
+      3    MissionID                            no
+      4    TailNumber                           no
+      5    GPSTrack                             no
+      6    PitchAngle                           no
+      7    RollAngle                            no
+      8    TrueAirspeed                         no
+      9    IndicatedAirspeed                    no
+     10    ProjectIDCode                        no
+     11    SensorName                           no
+     12    ImageCoordinateSystem                no
+     13    GPSLatitude                          no
+     14    GPSLongitude                         no
+     15    GPSAltitude                          no
+     16    HorizontalFieldOfView                no
+     17    VerticalFieldOfView                  no
+     18    SensorRelativeAzimuthAngle           no
+     19    SensorRelativeElevationAngle         no
+     20    SensorRelativeRollAngle              no
+     21    SlantRange                           no
+     22    TargetWidth                          no
+     23    FrameCenterLatitude                  no
+     24    FrameCenterLongitude                 no
+     25    FrameCenterElevation                 no
+     26    OffsetCornerLatitude1                no
+     27    OffsetCornerLongitude1               no
+     28    OffsetCornerLatitude2                no
+     29    OffsetCornerLongitude2               no
+     30    OffsetCornerLatitude3                no
+     31    OffsetCornerLongitude3               no
+     32    OffsetCornerLatitude4                no
+     33    OffsetCornerLongitude4               no
+     34    IcingDetected                        no
+     35    WindDirection                        no
+     36    WindSpeed                            no
+     37    StaticPressure                       no
+     38    DensityAltitude                      no
+     39    AirTemperature                       no
+     40    TargetLocationLatitude               no
+     41    TargetLocationLongitude              no
+     42    TargetLocationElevation              no
+     43    TargetTrackGateWidth                 no
+     44    TargetTrackGateHeight                no
+     45    TargetErrorEstimateCE90              no
+     46    TargetErrorEstimateLE90              no
+     47    GenericFlagData01                    no
+     48    SecurityLocalMetadataSet             MISB Security
+     49    DifferentialPressure                 no
+     50    AngleOfAttack                        no
+     51    VerticalSpeed                        no
+     52    SideslipAngle                        no
+     53    AirfieldBarometricPressure           no
+     54    AirfieldElevation                    no
+     55    RelativeHumidity                     no
+     56    GPSSpeed                             no
+     57    GroundRange                          no
+     58    FuelRemaining                        no
+     59    CallSign                             no
+     60    WeaponLoad                           no
+     61    WeaponFired                          no
+     62    LaserPRFCode                         no
+     63    SensorFieldOfViewName                no
+     64    MagneticHeading                      no
+     65    UAS_LSVersionNumber                  no
+     66    TargetLocationCovarianceMatrix       no
+     67    AlternateLatitude                    no
+     68    AlternateLongitude                   no
+     69    AlternateAltitude                    no
+     70    AlternateName                        no
+     71    AlternateHeading                     no
+     72    EventStartTime                       no
+     73    RVTLocalSet                          MISB Unknown
+     74    VMTIDataSet                          MISB VMTI
+     75    SensorEllipsoidHeight                no
+     76    AlternateEllipsoidHeight             no
+     77    OperationalMode                      no
+     78    FrameCenterHeightAboveEllipsoid      no
+     79    SensorVelocityNorth                  no
+     80    SensorVelocityEast                   no
+     81    ImageHorizonPixelPack                no
+     82    CornerLatitude1                      no
+     83    CornerLongitude1                     no
+     84    CornerLatitude2                      no
+     85    CornerLongitude2                     no
+     86    CornerLatitude3                      no
+     87    CornerLongitude3                     no
+     88    CornerLatitude4                      no
+     89    CornerLongitude4                     no
+     90    FullPitchAngle                       no
+     91    FullRollAngle                        no
+     92    FullAngleOfAttack                    no
+     93    FullSideslipAngle                    no
+     94    MIISCoreIdentifier                   no
+     95    SARMotionImageryData                 MISB SAR
+     96    TargetWidthExtended                  no
+     97    RangeImageLocalSet                   MISB RangeImage
+     98    GeoregistrationLocalSet              MISB Georegistration
+     99    CompositeImagingLocalSet             MISB CompositeImaging
+    100    SegmentLocalSet                      MISB UASDatalink
+    101    AmendLocalSet                        MISB UASDatalink
+    102    SDCC-FLP                             no
+    103    DensityAltitudeExt                   no
+    104    SensorEllipsoidHeightExt             no
+    105    AltEllipsoidHeightExt                no
+    106    StreamDesignator                     no
+    107    OperationalBase                      no
+    108    BroadcastSource                      no
+    109    RangeToRecoveryLocation              no
+    110    TimeAirborne                         no
+    111    PropulsionUnitSpeed                  no
+    112    PlatformCourseAngle                  no
+    113    AltitudeAGL                          no
+    114    RadarAltimeter                       no
+    115    ControlCommand                       no
+    116    CtrlCmdVerificationList              no
+    117    SensorAzimuthRate                    no
+    118    SensorElevationRate                  no
+    119    SensorRollRate                       no
+    120    OnboardMiStoragePercentFull          no
+    121    ActiveWavelengthList                 no
+    122    CountryCodes                         no
+    123    NumberOfNavsatsInView                no
+    124    PositioningMethodSource              no
+    125    PlatformStatus                       no
+    126    SensorControlMode                    no
+    127    SensorFrameRatePack                  no
+    128    WavelengthsList                      no
+    129    TargetID                             no
+    130    AirbaseLocations                     no
+    131    TakeOffTime                          no
+    132    TransmissionFrequency                no
+    133    OnboardMiStorageCapacity             no
+    134    ZoomPercentage                       no
+    135    CommunicationsMethod                 no
+    136    LeapSeconds                          no
+    137    CorrectionOffset                     no
+    138    PayloadList                          no
+    139    ActivePayloads                       no
+    140    Tag140?                              no
+    141    WaypointList                         no
+    142    ViewDomain                           no
+    143    MetadataSubstreamIDPack              no
+
+=head3 MISB Security Tags
+
+Tags extracted from the MISB ST 0102.11 Security Metadata local set.  These
+tags have a family 1 group name of "Security".
+
+  Tag ID   Tag Name                             Writable
+  ------   --------                             --------
+      1    SecurityClassification               no
+      2    ClassifyingCountryCodeMethod         no
+      3    ClassifyingCountry                   no
+      4    SecuritySCI-SHIInformation           no
+      5    Caveats                              no
+      6    ReleasingInstructions                no
+      7    ClassifiedBy                         no
+      8    DerivedFrom                          no
+      9    ClassificationReason                 no
+     10    DeclassificationDate                 no
+     11    ClassificationAndMarkingSystem       no
+     12    ObjectCountryCodingMethod            no
+     13    ObjectCountryCodes                   no
+     14    ClassificationComments               no
+     15    UMID                                 no
+     16    StreamID                             no
+     17    TransportStreamID                    no
+     21    ItemDesignatorID                     no
+     22    SecurityVersion                      no
+     23    ClassifyingCountryCodingMethodDate   no
+     24    ObjectCountryCodingMethodDate        no
 
 =head3 MISB Unknown Tags
 
@@ -34351,6 +35009,182 @@ Other tags are extracted with the Unknown option.
   Tag ID   Tag Name                             Writable
   ------   --------                             --------
   [no tags known]
+
+=head3 MISB VMTI Tags
+
+Tags extracted from the MISB ST 0903.5 Video Moving Target Indicator local
+set.  These tags have a family 1 group name of "VMTI".
+
+  Tag ID   Tag Name                             Writable
+  ------   --------                             --------
+      1    Checksum                             no
+      2    PrecisionTimeStamp                   no
+      3    VMTISystemName                       no
+      4    VMTI_LSVersionNum                    no
+      5    TotalNumTargetsDetected              no
+      6    NumTargetsReported                   no
+      7    MotionImageryFrameNum                no
+      8    FrameWidth                           no
+      9    FrameHeight                          no
+     10    VMTISourceSensor                     no
+     11    VMTIHorizontalFov                    no
+     12    VMTIVerticalFov                      no
+     13    MIIS_ID                              no
+    101    VTargetSeries                        no
+    102    AlgorithmSeries                      no
+    103    OntologySeries                       no
+
+=head3 MISB SAR Tags
+
+Tags extracted from the MISB ST 1206.1 Synthetic Aperture Radar Motion
+Imagery local set.  These tags have a family 1 group name of "SAR".
+
+  Tag ID  Tag Name                              Writable
+  ------  --------                              --------
+     1    GrazingAngle                          no
+     2    GroundPlaneSquintAngle                no
+     3    LookDirection                         no
+     4    ImagePlane                            no
+     5    RangeResolution                       no
+     6    CrossRangeResolution                  no
+     7    RangeImagePlanePixelSize              no
+     8    CrossRangeImagePlanePixelSize         no
+     9    ImageRows                             no
+    10    ImageColumns                          no
+    11    RangeDirAngleTrueNorth                no
+    12    TrueNorthDirRelTopImageEdge           no
+    13    RangeLayoverAngleRelTrueNorth         no
+    14    GroundApertureAngularExtent           no
+    15    ApertureDuration                      no
+    16    GroundTrackAngle                      no
+    17    MinimumDetectableVelocity             no
+    18    TruePulseRepetitionFreq               no
+    19    PulseRepetitionFreqScaleFactor        no
+    20    TransmitRFCenterFreq                  no
+    21    TransmitRFBandwidth                   no
+    22    RadarCrossSectionScaleFactor          no
+    23    RefFramePrecisionTimeStamp            no
+    24    RefFrameGrazingAngle                  no
+    25    RefFrameGroundPlaneSquintAngle        no
+    26    RefFrameRangeDirAngleRelTrueNorth     no
+    27    RefFrameRangeLayoverAngleRelTrueNorth no
+    28    DocumentVersion                       no
+
+=head3 MISB RangeImage Tags
+
+Tags extracted from the MISB ST 1002.2 Range Motion Imagery local set.
+These tags have a family 1 group name of "RangeImage".
+
+  Tag ID   Tag Name                             Writable
+  ------   --------                             --------
+      1    RangeImagePrecisionTimeStamp         no
+     11    DocumentVersion                      no
+     12    RangeImageEnumerations               no
+     13    SPRM                                 no
+     14    SPRMUncertainty                      no
+     15    SPRMRowCoordinate                    no
+     16    SPRMColumnCoordinate                 no
+     17    NumberofSectionsX                    no
+     18    NumberofSectionsY                    no
+     19    GeneralizedTransLocalSet             MISB Unknown
+     20    SectionDataVLP                       no
+     21    CRC-16-CCITT                         no
+
+=head3 MISB Georegistration Tags
+
+Tags extracted from the MISB ST 1601.1 Georegistration local set.  These
+tags have a family 1 group name of "Georeg".
+
+  Tag ID   Tag Name                             Writable
+  ------   --------                             --------
+      1    DocumentVersion                      no
+      2    AlgorithmName                        no
+      3    AlgorithmVersion                     no
+      4    CorrespondencePointsRowCol           no
+      5    CorrespondencePointsLatLon           no
+      6    SecondImageName                      no
+      7    AlgorithmConfigUUID                  no
+      8    CorrespondencePointsElevation        no
+      9    CorrespondencePointsRowColStdDev     no
+     10    CorrespondencePointsLatLonStdDev     no
+
+=head3 MISB CompositeImaging Tags
+
+Tags extracted from the MISB ST 1602.1 Composite Imaging local set.  These
+tags have a family 1 group name of "CompImage".
+
+  Tag ID   Tag Name                             Writable
+  ------   --------                             --------
+      1    CompImagingPrecisionTimeStamp        no
+      2    DocumentVersion                      no
+      3    SourceImageRows                      no
+      4    SourceImageColumns                   no
+      5    SourceImageAOIRows                   no
+      6    SourceImageAOIColumns                no
+      7    SourceImageAOIPositionX              no
+      8    SourceImageAOIPositionY              no
+      9    Sub-ImageRows                        no
+     10    Sub-ImageColumns                     no
+     11    Sub-ImagePositionX                   no
+     12    Sub-ImagePositionY                   no
+     13    ActiveSub-ImageRows                  no
+     14    ActiveSub-ImageColumns               no
+     15    ActiveSub-ImageOffsetX               no
+     16    ActiveSub-ImageOffsetY               no
+     17    Transparency                         no
+     18    Z-Order                              no
+
+=head3 MISB Geopositioning Tags
+
+Tags extracted from the MISB ST 1107.4 Metric Geopositioning local set.
+These tags have a family 1 group name of "Geopos".
+
+  Tag ID   Tag Name                             Writable
+  ------   --------                             --------
+      1    SensorECEFPositionX                  no
+      2    SensorECEFPositionY                  no
+      3    SensorECEFPositionZ                  no
+      4    SensorECEFVelocityX                  no
+      5    SensorECEFVelocityY                  no
+      6    SensorECEFVelocityZ                  no
+      7    SensorAbsAzimuth                     no
+      8    SensorAbsPitch                       no
+      9    SensorAbsRoll                        no
+     10    SensorAbsAzimuthRate                 no
+     11    SensorAbsPitchRate                   no
+     12    SensorAbsRollRate                    no
+     13    BoresightOffsetDeltaX                no
+     14    BoresightOffsetDeltaY                no
+     15    BoresightOffsetDeltaZ                no
+     16    BoresightDeltaAngle1                 no
+     17    BoresightDeltaAngle2                 no
+     18    BoresightDeltaAngle3                 no
+     19    FocalPlanePrincipalPointOffsetY      no
+     20    FocalPlanePrincipalPointOffsetX      no
+     21    SensorCalEffFocalLength              no
+     22    RadialDistortConstantParam           no
+     23    FirstRadialDistortParam              no
+     24    SecondRadialDistortParam             no
+     25    ThirdRadialDistortParam              no
+     26    FirstTangentialDecenteringParam      no
+     27    SecondTangentialDecenteringParam     no
+     28    ThirdTangentialDecenteringParam      no
+     29    DifferentialScaleAffineParam         no
+     30    SkewnessAffineParam                  no
+     31    SlantRange                           no
+     33    GeneralizedTransformLS               MISB Unknown
+     34    ImageRows                            no
+     35    ImageColumns                         no
+     38    SlantRangePedigree                   no
+     39    LineCoordinate                       no
+     40    SampleCoordinate                     no
+     41    LRFDivergence                        no
+     42    ValidRangeOfRadialDistort            no
+     43    GeoposPrecisionTimeStamp             no
+     44    DocumentVersion                      no
+     45    CRC-16-CCITT                         no
+     46    LeapSeconds                          no
+     47    SensorCalEffFocalLenExt              no
 
 =head2 Kandao Tags
 
@@ -34465,6 +35299,43 @@ in the Kandao GPS table with the addition of GPSDateTime.
       8    Gyroscope                            no
      14    Accelerometer                        no
 
+=head2 Mini Tags
+
+Tags extracted by default from a mif3 low-overhead SlimHEIF 'mini' box in
+HEIF or AVIF files.  More tags (flags, etc.) are extracted from the mini
+header when the Unknown option is used.  The family 1 group name for these
+tags is "Mini".
+
+When writing, by default new EXIF and XMP blocks are not compressed unless
+compressed data already exists, but EXIF and XMP are compressed if the API
+Compress option is set to 1, or uncompressed if set to 0.  Compress::Zlib
+is required to enable this feature.
+
+  Tag Name                                      Writable
+  --------                                      --------
+  ChromaSubsampling                             no
+  EXIF                                          EXIF
+  ICC_Profile                                   ICC_Profile
+  ImageHeight                                   no
+  ImageWidth                                    no
+  Orientation                                   yes
+  XMP                                           XMP
+
+=head2 Vivo Tags
+
+Tags seen in vivoMediaExtInfo UUID box of Android live photo MP4's.
+
+  Tag ID                           Tag Name     Writable
+  ------                           --------     --------
+  'com.android.camera.camerafacing'
+                                   CameraFacing no
+  'com.android.camera.faceInfo'    FaceInfo     no
+  'com.android.camera.imageTime'   ImageTime    no
+  'com.android.camera.livephoto'   LivePhoto    no
+  'com.android.camera.moduleid'    ModuleID     no
+  'com.android.camera.takenmodel'  TakenModel   no
+  'version'                        VivoVersion  no
+
 =head2 Matroska Tags
 
 The following tags are extracted from Matroska multimedia container files.
@@ -34552,7 +35423,7 @@ Matroska specification.
   0x037e       ChapterCountry                   no
   0x0444       SegmentFamily?                   no
   0x0461       DateTimeOriginal                 no
-  0x047a       TagLanguageBCP47                 no
+  0x047a       TagLanguage                      no
   0x0484       TagDefault                       no
   0x0485       TagBinary                        no
   0x0487       TagString                        no
@@ -36881,6 +37752,8 @@ Tags extracted from Redcode R3D video files.
   0x1033   StorageModel                         no
   0x1036   AspectRatio                          no
   0x1042   Revision                             no
+  0x1051   CameraPosition                       no
+  0x1052   ClipID                               no
   0x1056   OriginalFileName                     no
   0x106e   LensMake                             no
   0x106f   LensNumber                           no
@@ -36891,15 +37764,37 @@ Tags extracted from Redcode R3D video files.
   0x1096   Filter                               no
   0x10a0   Brain                                no
   0x10a1   Sensor                               no
+  0x10ad   StartEdgeCode                        no
+  0x10ae   StartTimecode                        no
   0x10be   Quality                              no
+  0x10c1   Camera3D_LUT                         no
+  0x10c4   AudioFileName                        no
+  0x10c7   NDFilterType                         no
+  0x2008   ExposureTime                         no
   0x200d   ColorTemperature                     no
+  0x200e   Tint                                 no
+  0x2013   Contrast                             no
   0x204b   RGBCurves                            no
   0x2066   OriginalFrameRate                    no
+  0x20ac   OutputToneMap                        no
+  0x3055   LensMount                            no
+  0x3094   ImagePipeline                        no
+  0x30a5   HighlightRollOff                     no
+  0x30a8   OutputToneMap                        no
+  0x30af   SensorSensitivityID                  no
   0x4037   CropArea                             no
   0x403b   ISO                                  no
+  0x4069   NDStops                              no
   0x406a   FNumber                              no
   0x406b   FocalLength                          no
+  0x409b   SensorSize                           no
+  0x6065   FirmwareRevision                     no
   0x606c   FocusDistance                        no
+  0x6074   FocusDistanceNear                    no
+  0x6075   FocusDistanceFar                     no
+  0x60b0   FrameRate                            no
+  0x60bf   RecordFrameRate                      no
+  0x60d0   FocalLength                          no
 
 =head3 Red RED1 Tags
 
@@ -44214,6 +45109,9 @@ Tags listed here are common to all FIT messages (ie. all tag tables below).
       5    CoursePointType                      no
       6    CoursePointName                      no
       8    Favorite                             no
+     13    Cutoff                               no
+     14    Notes                                no
+     15    Rest                                 no
 
 =head3 Garmin Totals Tags
 
@@ -44754,7 +45652,7 @@ Tags listed here are common to all FIT messages (ie. all tag tables below).
      45    UseForSpeed                          no
      46    UseForDistance                       no
      51    ConnectionType                       no
-     52    SensorType                           no
+     52    SensorDeviceType                     no
      91    ProductName                          no
 
 =head3 Garmin SegmentID Tags
@@ -45520,6 +46418,8 @@ Developer identification tags.
      26    AvgVertSpeed                         no
      27    EndTime                              no
      28    TotalCalories                        no
+     29    AvgCadence                           no
+     30    MaxCadence                           no
      32    AvgTemperature                       no
      33    MaxTemperature                       no
      34    MinTemperature                       no
@@ -45535,6 +46435,10 @@ Developer identification tags.
      74    StartElevation                       no
      79    RestingCalories                      no
      93    GradeAdjustedSpeed                   no
+     94    AvgHRV                               no
+     95    MaxHRV                               no
+    105    PedalingTime                         no
+    106    CruisingTime                         no
     107    BeginningPotential                   no
     108    EndingPotential                      no
     109    MinStamina                           no
@@ -45558,6 +46462,10 @@ Developer identification tags.
      11    MaxHeartRate                         no
      12    AvgVertSpeed                         no
      13    TotalCalories                        no
+     14    AvgCadence                           no
+     15    MaxCadence                           no
+     17    AvgTemperature                       no
+     19    MinTemperature                       no
      20    AvgVerticalOscillation               no
      21    AvgVerticalRatio                     no
      22    AvgStanceTime                        no
@@ -45565,8 +46473,12 @@ Developer identification tags.
      25    AvgPower                             no
      26    MaxPower                             no
      27    NormalizedPower                      no
+     52    AvgSplitAscent                       no
+     53    MaxSplitAscent                       no
      60    MaxSplitDistance                     no
      64    RestingCalories                      no
+     72    AvgHRV                               no
+     73    MaxHRV                               no
      77    TotalMovingTime                      no
      79    FirstStartTime                       no
      83    StepSpeedLossDistance                no
@@ -46290,6 +47202,7 @@ DLL libraries.
   ------   --------                             --------
       0    MachineType                          no
       2    TimeStamp                            no
+           TimeStampRepro                       no
       9    ImageFileCharacteristics             no
      10    PEType                               no
      11    LinkerVersion                        no

@@ -57,7 +57,7 @@ use vars qw($VERSION $AUTOLOAD @formatSize @formatName %formatNumber %intFormat
 use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::MakerNotes;
 
-$VERSION = '4.65';
+$VERSION = '4.68';
 
 sub ProcessExif($$$);
 sub WriteExif($$$);
@@ -621,6 +621,17 @@ my %ind = (
             DataTag => 'OtherImage',
         },
         {
+            Condition => q{
+                $$self{Compression} and $$self{Compression} eq "52546" and
+                $$self{SubfileType} eq "0"
+            },
+            Name => 'EmbeddedJXLStart',
+            IsOffset => 1,
+            IsImageData => 1,
+            OffsetPair => 0x117,  # point to associated byte counts
+            DataTag => 'EmbeddedJXL',
+        },
+        {
             Condition => '$$self{Compression} and $$self{Compression} eq "52546"', # DNG 1.7 Jpeg XL
             Name => 'PreviewJXLStart',
             IsOffset => 1,
@@ -721,6 +732,15 @@ my %ind = (
             Name => 'OtherImageLength',
             OffsetPair => 0x111,   # point to associated offset
             DataTag => 'OtherImage',
+        },
+        {
+            Condition => q{
+                $$self{Compression} and $$self{Compression} eq "52546" and
+                $$self{SubfileType} eq "0"
+            },
+            Name => 'EmbeddedJXLLength',
+            OffsetPair => 0x111,   # point to associated offset
+            DataTag => 'EmbeddedJXL',
         },
         {
             Condition => '$$self{Compression} and $$self{Compression} eq "52546"', # DNG 1.7 Jpeg XL
@@ -960,7 +980,7 @@ my %ind = (
     },
     0x140 => {
         Name => 'ColorMap',
-        Format => 'binary',
+        Format => 'undef',
         Binary => 1,
     },
     0x141 => {
@@ -1996,7 +2016,8 @@ my %ind = (
     },
     0x8649 => { #19
         Name => 'PhotoshopSettings',
-        Format => 'binary',
+        Format => 'undef',
+        Writable => 'int8u',
         WriteGroup => 'IFD0', # (only for Validate)
         SubDirectory => {
             DirName => 'Photoshop',
@@ -2400,6 +2421,7 @@ my %ind = (
             4 => 'Multi-spot',
             5 => 'Multi-segment',
             6 => 'Partial',
+            # 254 - Hasselblad 'Center Spot'
             255 => 'Other',
         },
     },
@@ -3011,7 +3033,7 @@ my %ind = (
     0xa412 => { #Exif3.1
         Name => 'NoiseReduction',
         Writable => 'int16u',
-        PrintConv => { 0 => 'No', 1 => 'Yes' },
+        PrintConv => { 0 => 'No', 1 => 'Low', 2 => 'Normal', 3 => 'High' },
     },
     0xa420 => { Name => 'ImageUniqueID', Writable => 'string' },
     0xa430 => { #24
@@ -3201,7 +3223,7 @@ my %ind = (
             0x05 => 'Black & White',
             0x09 => '16-bit BGR555',
             0x0a => '16-bit BGR565',
-            0x13 => '32-bit BGR101010',
+            # 0x13 => '32-bit BGR101010', (duplicate UUID in spec)
             0x3d => '32-bit RGBE',
         },
     },
@@ -6473,7 +6495,7 @@ sub ProcessExif($$$)
                 }
                 # assume corrupted IFD if this is our first entry (except Sony ILCE which have an empty first entry)
                 next if $index or $$et{Model} =~ /^ILCE/;
-                # $et->Warn(sprintf('Format code 0x%x encountered -- Possibly corrupted IFD'));
+                $et->Warn("First entry for $dir has an invalid format. Ignoring possibly corrupted IFD", $inMakerNotes);
                 return 0;
             }
         }
@@ -7028,7 +7050,7 @@ sub ProcessExif($$$)
                                 $msg .= " (directory start $subdirStart is before EXIF start)";
                             } else {
                                 my $end = $subdirStart + $size;
-                                $msg .= " (directory end is $end but EXIF size is only $subdirDataLen)";
+                                $msg .= " (end is $end but EXIF size is only $subdirDataLen)";
                             }
                         }
                         $et->Warn($msg, $inMakerNotes);

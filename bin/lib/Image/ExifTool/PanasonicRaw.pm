@@ -21,7 +21,7 @@ use vars qw($VERSION);
 use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::Exif;
 
-$VERSION = '1.29';
+$VERSION = '1.30';
 
 sub ProcessJpgFromRaw($$$);
 sub WriteJpgFromRaw($$$);
@@ -520,6 +520,10 @@ my %panasonicWhiteBalance = ( #forum9396
     0x1105 => { #forum9392
         Name => 'ZoomPosition',
         Notes => 'in the range 0-255 for most cameras',
+        Writable => 'int32u',
+    },
+    0x1106 => { #github555 (focus distance for some models, see discussion)
+        Name => 'FocusPosition',
         Writable => 'int32u',
     },
     0x1200 => { #forum9278

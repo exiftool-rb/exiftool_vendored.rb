@@ -108,7 +108,7 @@ my %writableType = (
     ICC => [ 'ICC_Profile', 'WriteICC' ],
     IND =>   'InDesign',
     JP2 =>   'Jpeg2000',
-    JXL =>   'Jpeg2000',
+    JXL =>   undef,
     MIE =>   undef,
     MOV => [ 'QuickTime',   'WriteMOV' ],
     MRW =>   'MinoltaRaw',
@@ -2902,7 +2902,8 @@ sub AddUserDefinedTags($%)
     foreach $tagID (keys %addTags) {
         next if $specialTags{$tagID};
         delete $$table{$tagID}; # delete old entry if it existed
-        AddTagToTable($table, $tagID, $addTags{$tagID}, 1);
+        my $tagInfo = AddTagToTable($table, $tagID, $addTags{$tagID}, 1);
+        $$tagInfo{IsComposite} = 1 if $tableName eq 'Image::ExifTool::Composite';
         ++$num;
     }
     return $num;
@@ -4007,7 +4008,9 @@ sub RemoveNewValuesForGroup($$)
             my $wgrp = $$nvHash{WriteGroup};
             # use group1 if write group is not specific
             $wgrp = $grp1 if $wgrp eq $grp0;
-            if ($grp0 eq '*' or $wgrp eq '*' or grep /^($grp0|$wgrp)$/i, @groups) {
+            if ($grp0 eq '*' or $wgrp eq '*' or grep /^($grp0|$wgrp)$/i, @groups and
+                not $$tagInfo{KeepWhenDeleteAll})
+            {
                 $out and print $out "Removed new value for $wgrp:$$tagInfo{Name}\n";
                 # remove from linked list
                 $self->RemoveNewValueHash($nvHash, $tagInfo);
@@ -4404,6 +4407,13 @@ sub WriteDirectory($$$;$)
         }
         $$dirInfo{BlockWrite} = 1;  # set flag indicating we did a block write
         $out and print $out "  $verb $blockName as a block\n";
+        # hack to pad if necessary and calculate NewIPTCDigest when writing IPTC
+        if ($blockName eq 'IPTC' and eval { require Digest::MD5 }) {
+            if ($$dirInfo{Parent} and $$dirInfo{Parent} eq 'IFD0' and length($newVal) & 3) {
+                $newVal .= "\0" x (4 - (length($newVal) & 3));
+            }
+            $$self{NewIPTCDigest} = Digest::MD5::md5($newVal);
+        }
         ++$$self{CHANGED};
         return $newVal;
     }
@@ -4461,7 +4471,7 @@ sub WriteDirectory($$$;$)
     if ($out) {
         print $out "  Deleting $name\n" if defined $newData and not length $newData;
         if ($$self{CHANGED} == $oldChanged and $$self{OPTIONS}{Verbose} > 2) {
-            print $out "$$self{INDENT}  [nothing changed in $name]\n";
+            print $out "    [nothing changed in $name]\n";
         }
     }
     return $newData;
@@ -4716,7 +4726,7 @@ sub DumpTrailer($$)
             last;
         }
         my $out = $$self{OPTIONS}{TextOut};
-        printf $out "$trailer trailer (%d bytes at offset 0x%.4x):\n", $size, $pos;
+        printf $out "$$self{INDENT}$trailer trailer (%d bytes at offset 0x%.4x):\n", $size, $pos;
         last unless $verbose > 2;
         my $num = $size;    # number of bytes to read
         # limit size if not very verbose
@@ -4735,10 +4745,10 @@ sub DumpTrailer($$)
             $buff .= $buf2;
             undef $buf2;
         }
-        HexDump(\$buff, undef, Addr => $pos, Out => $out);
+        HexDump(\$buff, undef, Addr => $pos, Out => $out, Prefix => $$self{INDENT});
         if (defined $buf2) {
-            print $out "    [snip ", $size - $num * 2, " bytes]\n";
-            HexDump(\$buf2, undef, Addr => $pos + $size - $num, Out => $out);
+            print $out "$$self{INDENT}    [snip ", $size - $num * 2, " bytes]\n";
+            HexDump(\$buf2, undef, Addr => $pos + $size - $num, Out => $out, Prefix => $$self{INDENT});
         }
         last;
     }
@@ -5222,7 +5232,7 @@ sub Rationalize($;$)
     my $val = shift;
     return (1, 0) if $val eq 'inf';
     return (0, 0) if $val eq 'undef';
-    return ($1,$2) if $val =~ m{^([-+]?\d+)/(\d+)$}; # accept fractional values
+    return ($1,$2) if $val =~ m{^\+?(-?\d+)/(\d+)$}; # accept fractional values
     # Note: Just testing "if $val" doesn't work because '0.0' is true!  (ugghh!)
     return (0, 1) if $val == 0;
     my $sign = $val < 0 ? ($val = -$val, -1) : 1;
@@ -5361,8 +5371,7 @@ my %writeValueProc = (
         double => [ -3.14159, 'c00921f9f01b866e' ],
     );
     my $format;
-    my $oldOrder = GetByteOrder();
-    SetByteOrder('MM');
+    my $oldOrder = SetByteOrder('MM');
     foreach $format (keys %writeTest) {
         my ($val, $hex) = @{$writeTest{$format}};
         # add floating point entries if we can write them
@@ -5667,7 +5676,7 @@ sub WriteMultiXMP($$$$$)
 # Inputs: 0) ExifTool object reference, 1) dirInfo reference
 # Returns: 1 on success, 0 if this wasn't a valid JPEG file, or -1 if
 #          an output file was specified and a write error occurred
-sub WriteJPEG($$)
+sub WriteJPEG($$;)
 {
     my ($self, $dirInfo) = @_;
     my $outfile = $$dirInfo{OutFile};
@@ -5680,15 +5689,19 @@ sub WriteJPEG($$)
 
     # check to be sure this is a valid JPG or EXV file
     unless ($raf->Read($s,2) == 2 and $s eq "\xff\xd8") {
-        if (defined $s and length $s) {
-            return 0 unless $s eq "\xff\x01" and $raf->Read($s,5) == 5 and $s eq 'Exiv2';
+        if ($$dirInfo{XiaomiMess} and $s eq "\0\0" and $raf->Read($s,2) == 2 and $s eq "\0\x0a") {
+            Write($outfile,"\0\0") or $err = 1; # (starts with header length "\0\0\0\x0a")
         } else {
-            return 0 unless $$self{FILE_TYPE} eq 'EXV';
-            $s = 'Exiv2';
-            $creatingEXV = 1;
+            if (defined $s and length $s) {
+                return 0 unless $s eq "\xff\x01" and $raf->Read($s,5) == 5 and $s eq 'Exiv2';
+            } else {
+                return 0 unless $$self{FILE_TYPE} eq 'EXV';
+                $s = 'Exiv2';
+                $creatingEXV = 1;
+            }
+            Write($outfile,"\xff\x01") or $err = 1;
+            $isEXV = 1;
         }
-        Write($outfile,"\xff\x01") or $err = 1;
-        $isEXV = 1;
     }
 
     delete $$self{PREVIEW_INFO};   # reset preview information
@@ -5721,10 +5734,17 @@ sub WriteJPEG($$)
         my $dirName;
         # stop pre-scan at SOS (end of meta information) or EOI (end of image)
         if ($marker == 0xda or $marker == 0xd9) {
-            $dirName = $jpegMarker{$marker};
-            push(@dirOrder, $dirName);
-            $dirCount{$dirName} = 1;
-            last;
+            if ($$dirInfo{XiaomiMess}) {
+                $dirName = JpegMarkerName($marker);
+                $dirCount{$dirName} = ($dirCount{$dirName} || 0) + 1;
+                push @dirOrder, $dirName;
+                next;
+            } else {
+                $dirName = $jpegMarker{$marker};
+                push(@dirOrder, $dirName);
+                $dirCount{$dirName} = 1;
+                last;
+            }
         }
         # handle SOF markers: SOF0-SOF15, except DHT(0xc4), JPGA(0xc8) and DAC(0xcc)
         if (($marker & 0xf0) == 0xc0 and ($marker == 0xc0 or $marker & 0x03)) {
@@ -5789,7 +5809,7 @@ sub WriteJPEG($$)
         $dirCount{$dirName} = ($dirCount{$dirName} || 0) + 1;
         push @dirOrder, $dirName;
     }
-    unless ($marker and $marker == 0xda) {
+    unless ($marker and $marker == 0xda or $$dirInfo{XiaomiMess}) {
         $isEXV or $self->Error('Corrupted JPEG image'), return 1;
         $marker and $marker != 0xd9 and $self->Error('Corrupted EXV file'), return 1;
     }
@@ -5820,6 +5840,9 @@ sub WriteJPEG($$)
                 push @dirOrder, 'EOI';
                 $dirCount{EOI} = 1;
                 last;
+            } elsif ($$dirInfo{XiaomiMess}) {
+                $rtnVal = 1;
+                last Marker;   # (ends with APP segment)
             } else {
                 $self->Error('Format error');
                 return 1;
@@ -6275,12 +6298,13 @@ sub WriteJPEG($$)
             }
             last;   # all done parsing file
 
-        } elsif ($marker==0xd9 and $isEXV) {
-            # write EXV EOI (any trailer will be lost)
+        } elsif ($marker==0xd9 and ($isEXV or $$dirInfo{XiaomiMess})) {
+            # write EOI
             Write($outfile, "\xff\xd9") or $err = 1;
+            next if $$dirInfo{XiaomiMess};  # stupid Xiaomi may write APP segements after EOI
+            # done writing EXV (any trailer will be lost)
             $rtnVal = 1;
             last;
-
         } elsif ($marker==0x00 or $marker==0x01 or ($marker>=0xd0 and $marker<=0xd7)) {
             $verbose and $marker and print $out "JPEG $markerName:\n";
             # handle stand-alone markers 0x00, 0x01 and 0xd0-0xd7 (NULL, TEM, RST0-RST7)
@@ -7372,9 +7396,9 @@ sub WriteBinaryData($$$)
                 my $dirStart = 0;
                 #### eval Start ($val, $dirStart)
                 $start = eval($start);
-                next if $start < $dirStart or $start > $dataLen;
+                next if $start < $dirStart or $start > $dirLen;
                 $len = $$subdir{DirLen};
-                $len = $dataLen - $start unless $len and $len <= $dataLen - $start;
+                $len = $dirLen - $start unless $len and $len <= $dirLen - $start;
             }
             my %subdirInfo = (
                 DataPt   => \$newData,

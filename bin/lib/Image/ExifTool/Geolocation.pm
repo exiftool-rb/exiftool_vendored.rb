@@ -71,7 +71,7 @@ package Image::ExifTool::Geolocation;
 use strict;
 use vars qw($VERSION $geoDir $altDir $dbInfo);
 
-$VERSION = '1.10';  # (this is the module version number, not the database version)
+$VERSION = '1.11';  # (this is the module version number, not the database version)
 
 my $debug; # set to output processing time for testing
 
@@ -81,7 +81,7 @@ sub AddEntry(@);
 sub GetEntry($;$$);
 sub Geolocate($;$);
 
-my (@cityList, @countryList, @regionList, @subregionList, @timezoneList);
+my (@cityList, @countryList, @regionList, @subregionList, @timezoneList, @featureCodes);
 my (%countryNum, %regionNum, %subregionNum, %timezoneNum); # reverse lookups
 my (@sortOrder, @altNames, %langLookup, $nCity, %featureCodes, %featureTypes);
 my ($lastArgs, %lastFound, @lastByPop, @lastByLat); # cached city matches
@@ -90,8 +90,8 @@ my $sortedBy = 'Latitude';
 my $pi = 3.1415926536;
 my $earthRadius = 6371;     # earth radius in km
 # hard-coded feature codes for v1.02 database
-my @featureCodes = qw(Other PPL PPLA PPLA2 PPLA3 PPLA4 PPLA5 PPLC
-                      PPLCH PPLF PPLG PPLL PPLR PPLS STLMT PPLX);
+my @defFeatureCodes = qw(Other PPL PPLA PPLA2 PPLA3 PPLA4 PPLA5 PPLC
+                         PPLCH PPLF PPLG PPLL PPLR PPLS STLMT PPLX);
 
 # get path name for database file from lib/Image/ExifTool/Geolocation.dat by default,
 # or according to $Image::ExifTool::Geolocation::directory if specified
@@ -132,7 +132,7 @@ sub ReadDatabase($)
     open DATFILE, "< $datfile" or warn("Error reading $datfile\n"), return 0;
     binmode DATFILE;
     my $line = <DATFILE>;
-    unless ($line =~ /^Geolocation(\d+\.\d+)\t(\d+)/) {
+    unless ($line and $line =~ /^Geolocation(\d+\.\d+)\t(\d+)/) {
         warn("Bad format Geolocation database\n");
         close(DATFILE);
         return 0;
@@ -152,64 +152,85 @@ sub ReadDatabase($)
     undef @altNames;    # reset altNames
 
     # read city database
+    my $err;
     undef @cityList;
-    my $i = 0;
     for (;;) {
         $line = <DATFILE>;
+        defined $line or $err = 1, last;
         last if length($line) == 6 and $line =~ /\0\0\0\0/;
-        $line .= <DATFILE> while length($line) < 14;
+        while (length($line) < 14) {
+            my $more = <DATFILE>;
+            defined $more or $err = 1, last;
+            $line .= $more;
+        }
         chomp $line;
         push @cityList, $line;
     }
     @cityList == $nCity or warn("Bad number of entries in Geolocation database\n"), return 0;
     # read countries
+    undef @countryList;
     for (;;) {
         $line = <DATFILE>;
+        defined $line or $err = 1, last;
         last if length($line) == 6 and $line =~ /\0\0\0\0/;
         chomp $line;
         push @countryList, $line;
         $countryNum{lc substr($line,0,2)} = $#countryList if $isUserDefined;
     }
     # read regions
+    undef @regionList;
     for (;;) {
         $line = <DATFILE>;
+        defined $line or $err = 1, last;
         last if length($line) == 6 and $line =~ /\0\0\0\0/;
         chomp $line;
         push @regionList, $line;
         $regionNum{lc $line} = $#regionList if $isUserDefined;
     }
     # read subregions
+    undef @subregionList;
     for (;;) {
         $line = <DATFILE>;
+        defined $line or $err = 1, last;
         last if length($line) == 6 and $line =~ /\0\0\0\0/;
         chomp $line;
         push @subregionList, $line;
         $subregionNum{lc $line} = $#subregionList if $isUserDefined;
     }
     # read time zones
+    undef @timezoneList;
     for (;;) {
         $line = <DATFILE>;
+        defined $line or $err = 1, last;
         last if length($line) == 6 and $line =~ /\0\0\0\0/;
         chomp $line;
         push @timezoneList, $line;
         $timezoneNum{lc $line} = $#timezoneList if $isUserDefined;
     }
     # read feature codes if available
-    if ($line eq "\0\0\0\0\x05\n") {
+    if (defined $line and $line eq "\0\0\0\0\x05\n") {
         undef @featureCodes;
         for (;;) {
             $line = <DATFILE>;
+            defined $line or $err = 1, last;
             last if length($line) == 6 and $line =~ /\0\0\0\0/;
             chomp $line;
             $featureTypes{$line} = $1 if $line =~ s/ (.*)//;
             push @featureCodes, $line;
         }
+    } else {
+        @featureCodes = @defFeatureCodes;
     }
     close DATFILE;
-    # initialize featureCodes lookup
-    $i = 0;
-    %featureCodes = map { lc($_) => $i++ } @featureCodes;
-    return 1;
+    if ($err) {
+        warn("Error reading $datfile (truncated file?)");
+        return 0;
+    } else {
+        # initialize featureCodes lookup
+        my $i = 0;
+        %featureCodes = map { lc($_) => $i++ } @featureCodes;
+        return 1;
+    }
 }
 
 #------------------------------------------------------------------------------
